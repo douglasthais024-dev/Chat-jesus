@@ -180,6 +180,7 @@
     }
     .avatar img, .msg-avatar img, .msg-bubble-avatar img, .profile-photo-preview img, .peer-mini-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
     .status-dot { width: 11px; height: 11px; background: #22c55e; border-radius: 50%; position: absolute; bottom: 0; right: 0; border: 2px solid #0f172a; }
+    .status-dot.offline { background: #f59e0b; }
     .user-details { overflow: hidden; min-width: 0; }
     .user-details h3 { font-size: 0.92rem; font-weight: 700; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .peer-bar {
@@ -229,6 +230,34 @@
       font-size: 0.78rem;
     }
 
+    .mode-bar {
+      display: flex;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(15, 23, 42, 0.94);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mode-btn.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #fff;
+    }
+
     .sync-banner {
       display: none;
       background: rgba(37, 99, 235, 0.22);
@@ -238,6 +267,11 @@
       padding: 6px 14px;
       text-align: center;
       flex-shrink: 0;
+    }
+    .sync-banner.error {
+      background: rgba(220, 38, 38, 0.28);
+      border-bottom-color: rgba(248, 113, 113, 0.5);
+      color: #fecaca;
     }
 
     .chat-area {
@@ -641,8 +675,8 @@
     <div class="auth-card">
       <div class="auth-brand">
         <h2>Chat Mobile ⭐</h2>
-        <p>Entre na mesma sala compartilhada para conversar</p>
-        <div class="room-pill" id="authRoomBadge">Sala: sala-principal</div>
+        <p>Entre com e-mail e login para ir direto para a conversa</p>
+        <div class="room-pill" id="authRoomBadge">Sala principal: sala-principal</div>
       </div>
       <div class="auth-tabs">
         <button class="auth-tab active" id="tabRegisterBtn">Cadastrar</button>
@@ -686,24 +720,24 @@
   <div class="contacts-modal" id="contactsModal">
     <div class="contacts-card">
       <div class="drawer-header">
-        <h3>Sala & Contatos</h3>
+        <h3>Salas & Contatos</h3>
         <button class="close-btn" id="closeContactsBtn">&times;</button>
       </div>
 
       <div class="invite-box">
-        <label style="font-size:0.76rem;color:#93c5fd;font-weight:700;">Link da mesma sala (envie por e-mail ou chat)</label>
-        <input type="text" id="roomInviteInput" readonly>
         <div class="invite-row">
-          <button type="button" id="copyInviteBtn">Copiar link</button>
-          <button type="button" class="secondary" id="emailInviteBtn">Enviar por e-mail</button>
+          <button type="button" id="openMainRoomBtn">Sala Principal</button>
+          <button type="button" class="secondary" id="copyInviteBtn">Copiar link</button>
+          <button type="button" class="secondary" id="emailInviteBtn">E-mail</button>
         </div>
+        <input type="text" id="roomInviteInput" readonly>
       </div>
 
       <div class="invite-box">
-        <label style="font-size:0.76rem;color:#93c5fd;font-weight:700;">Adicionar contato por e-mail</label>
+        <label style="font-size:0.76rem;color:#93c5fd;font-weight:700;">Iniciar conversa individual por e-mail</label>
         <div class="invite-row">
           <input type="email" id="addContactEmailInput" placeholder="amigo@email.com">
-          <button type="button" id="addContactBtn">Salvar</button>
+          <button type="button" id="addContactBtn">Conversar</button>
         </div>
       </div>
 
@@ -721,13 +755,13 @@
       <div class="header-left">
         <div class="avatar-wrapper">
           <div class="avatar" id="myAvatarDisplay">U</div>
-          <div class="status-dot"></div>
+          <div class="status-dot" id="syncDot"></div>
         </div>
         <div class="user-details">
           <h3 id="currentUserName">Chat Mobile <span class="premium-badge">⭐ PRÊMIO</span></h3>
-          <div class="peer-bar" id="peerBar" title="Toque para ver contatos e copiar o link da sala">
-            <span class="peer-mini-avatar" id="peerAvatar">?</span>
-            <span id="peerLabel">Aguardando conversa...</span>
+          <div class="peer-bar" id="peerBar" title="Toque para alternar entre Sala Principal e Individual">
+            <span class="peer-mini-avatar" id="peerAvatar">💬</span>
+            <span id="peerLabel">Sala Principal</span>
           </div>
         </div>
       </div>
@@ -736,6 +770,11 @@
         <button id="openProfileBtn">⚙️ Ajustes</button>
       </div>
     </header>
+
+    <div class="mode-bar">
+      <button type="button" class="mode-btn active" id="tabMainRoomBtn">🌐 Sala Principal</button>
+      <button type="button" class="mode-btn" id="tabDmRoomBtn">👤 Individual</button>
+    </div>
 
     <div class="sync-banner" id="syncBanner"></div>
 
@@ -857,20 +896,19 @@
     const db = getFirestore(app);
     const storage = getStorage(app);
 
+    const MAIN_ROOM_ID = 'sala-principal';
     const urlParams = new URLSearchParams(window.location.search);
-    const roomId = (urlParams.get('room') || localStorage.getItem('chat_mobile_room_id') || 'sala-principal').replace(/[^a-zA-Z0-9_-]/g, '') || 'sala-principal';
-    localStorage.setItem('chat_mobile_room_id', roomId);
-
+    const baseRoom = (urlParams.get('room') || MAIN_ROOM_ID).replace(/[^a-zA-Z0-9_-]/g, '') || MAIN_ROOM_ID;
     const shareUrl = (() => {
       const u = new URL(window.location.href);
-      u.searchParams.set('room', roomId);
+      u.searchParams.set('room', baseRoom);
       return u.toString();
     })();
     if (window.location.protocol.startsWith('http') && !urlParams.get('room')) {
       try { window.history.replaceState({}, '', shareUrl); } catch {}
     }
 
-    document.getElementById('authRoomBadge').textContent = `Sala: ${roomId}`;
+    document.getElementById('authRoomBadge').textContent = `Sala principal: ${baseRoom}`;
     const roomInviteInput = document.getElementById('roomInviteInput');
     roomInviteInput.value = shareUrl;
 
@@ -897,16 +935,7 @@
     window.visualViewport?.addEventListener('scroll', syncVisualViewport);
 
     function safeSaveLocal(key, value) {
-      try {
-        localStorage.setItem(key, value);
-      } catch {
-        if (key.startsWith('chat_mobile_local_msgs_')) {
-          try {
-            const parsed = JSON.parse(value);
-            localStorage.setItem(key, JSON.stringify(parsed.slice(-40)));
-          } catch {}
-        }
-      }
+      try { localStorage.setItem(key, value); } catch {}
     }
 
     const COLOR_PALETTE = [
@@ -981,6 +1010,11 @@
       return email.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
     }
 
+    function buildDmRoomId(emailA, emailB) {
+      const pair = [emailKey(emailA), emailKey(emailB)].filter(Boolean).sort();
+      return `dm_${pair.join('__')}`;
+    }
+
     const photoUrlCache = new Map();
     function openPhotoDB() {
       return new Promise((resolve, reject) => {
@@ -1028,11 +1062,16 @@
     const quickEnterRegBtn = document.getElementById('quickEnterRegBtn');
     const quickEnterLoginBtn = document.getElementById('quickEnterLoginBtn');
 
+    const syncDot = document.getElementById('syncDot');
     const syncBanner = document.getElementById('syncBanner');
     const chatArea = document.getElementById('chatArea');
     const emptyState = document.getElementById('emptyState');
     const messageInput = document.getElementById('messageInput');
     const sendBtn = document.getElementById('sendBtn');
+
+    const tabMainRoomBtn = document.getElementById('tabMainRoomBtn');
+    const tabDmRoomBtn = document.getElementById('tabDmRoomBtn');
+    const openMainRoomBtn = document.getElementById('openMainRoomBtn');
 
     const emojiBtn = document.getElementById('emojiBtn');
     const emojiPicker = document.getElementById('emojiPicker');
@@ -1092,28 +1131,63 @@
     let editingMessage = null;
     let pendingPhotoFile = null;
 
-    const localMsgsKey = `chat_mobile_local_msgs_${roomId}`;
-    const localContactsKey = `chat_mobile_contacts_${roomId}`;
-    let localMessages = [];
-    try { localMessages = JSON.parse(localStorage.getItem(localMsgsKey) || '[]'); } catch { localMessages = []; }
+    let chatMode = localStorage.getItem('chat_mobile_mode') || 'main'; // 'main' | 'dm'
+    let selectedPeerEmail = (localStorage.getItem('chat_mobile_dm_peer') || '').toLowerCase() || null;
+
+    const localContactsKey = `chat_mobile_contacts_${baseRoom}`;
     let savedContacts = new Map();
     try {
       const arr = JSON.parse(localStorage.getItem(localContactsKey) || '[]');
-      arr.forEach(c => savedContacts.set(c.email || c.uid, c));
+      arr.forEach(c => savedContacts.set((c.email || c.uid).toLowerCase(), c));
     } catch {}
 
+    let localMessages = [];
     let roomMessagesMap = new Map();
     let legacyMessagesMap = new Map();
     let remoteContactsMap = new Map();
     const markedReadIds = new Set();
     let visibleLimit = 80;
-    let selectedPeerKey = localStorage.getItem(`chat_mobile_peer_${roomId}`) || null;
     let activeEmojiCat = "Todos";
     let isRendering = false;
     let renderQueued = false;
     let latestContactsMap = new Map();
     let lastInputHeight = 42;
     let savedSelection = { start: null, end: null };
+
+    function getActiveRoomId() {
+      const active = getActiveUser();
+      if (chatMode === 'dm' && active?.email && selectedPeerEmail) {
+        return buildDmRoomId(active.email, selectedPeerEmail);
+      }
+      return baseRoom;
+    }
+
+    function getLocalMsgsKey() {
+      return `chat_mobile_local_msgs_${getActiveRoomId()}`;
+    }
+
+    function loadLocalMessagesForRoom() {
+      try { localMessages = JSON.parse(localStorage.getItem(getLocalMsgsKey()) || '[]'); }
+      catch { localMessages = []; }
+    }
+
+    function updateModeButtons() {
+      tabMainRoomBtn.classList.toggle('active', chatMode === 'main');
+      tabDmRoomBtn.classList.toggle('active', chatMode === 'dm');
+      tabDmRoomBtn.textContent = selectedPeerEmail ? `👤 ${selectedPeerEmail.split('@')[0]}` : '👤 Individual';
+    }
+
+    function setSyncStatus(mode, text) {
+      syncDot.classList.toggle('offline', mode !== 'live');
+      if (!text) {
+        syncBanner.style.display = 'none';
+        syncBanner.classList.remove('error');
+        return;
+      }
+      syncBanner.textContent = text;
+      syncBanner.classList.toggle('error', mode === 'error');
+      syncBanner.style.display = 'block';
+    }
 
     function getActiveUser() {
       return currentUser || guestSession;
@@ -1144,7 +1218,7 @@
       savedContacts.set(email, entry);
       safeSaveLocal(localContactsKey, JSON.stringify(Array.from(savedContacts.values())));
       try {
-        await setDoc(doc(db, 'rooms', roomId, 'contacts', key), entry, { merge: true });
+        await setDoc(doc(db, 'rooms', baseRoom, 'contacts', key), entry, { merge: true });
       } catch {}
     }
 
@@ -1152,6 +1226,8 @@
       authOverlay.classList.add('hidden');
       updateUserUI(userObj);
       loadPreferences();
+      updateModeButtons();
+      loadLocalMessagesForRoom();
       syncContactToRoom(userObj);
       listenRoomData();
     }
@@ -1162,10 +1238,41 @@
       const uid = 'guest_' + emailKey(email).slice(0, 24);
       guestSession = { uid, displayName: name, email, photoURL: null, isGuest: true };
       safeSaveLocal('chat_mobile_guest_user', JSON.stringify(guestSession));
-      syncBanner.textContent = `Sala "${roomId}" • Modo rápido ativo (mesmo link para todos).`;
-      syncBanner.style.display = 'block';
       activateSession(guestSession);
     }
+
+    function switchToMainRoom() {
+      chatMode = 'main';
+      safeSaveLocal('chat_mobile_mode', 'main');
+      updateModeButtons();
+      loadLocalMessagesForRoom();
+      listenRoomData();
+    }
+
+    function switchToDm(peerEmail) {
+      const clean = (peerEmail || '').trim().toLowerCase();
+      if (!clean || !clean.includes('@')) return;
+      selectedPeerEmail = clean;
+      chatMode = 'dm';
+      safeSaveLocal('chat_mobile_dm_peer', clean);
+      safeSaveLocal('chat_mobile_mode', 'dm');
+      updateModeButtons();
+      loadLocalMessagesForRoom();
+      listenRoomData();
+    }
+
+    tabMainRoomBtn.addEventListener('click', switchToMainRoom);
+    openMainRoomBtn.addEventListener('click', () => {
+      switchToMainRoom();
+      contactsModal.classList.remove('open');
+    });
+    tabDmRoomBtn.addEventListener('click', () => {
+      if (selectedPeerEmail) {
+        switchToDm(selectedPeerEmail);
+      } else {
+        openContactsModal(latestContactsMap);
+      }
+    });
 
     function saveCursorPosition() {
       if (document.activeElement === messageInput) {
@@ -1192,10 +1299,7 @@
       }
       messageInput.scrollTop = prevScrollTop;
     }
-    messageInput.addEventListener('input', () => {
-      saveCursorPosition();
-      autoResizeInput();
-    });
+    messageInput.addEventListener('input', () => { saveCursorPosition(); autoResizeInput(); });
 
     function keepKeyboardOpen() {
       if (!authOverlay.classList.contains('hidden')) return;
@@ -1207,13 +1311,11 @@
       const start = savedSelection.start ?? messageInput.selectionStart ?? messageInput.value.length;
       const end = savedSelection.end ?? messageInput.selectionEnd ?? messageInput.value.length;
       const value = messageInput.value;
-
       if (typeof messageInput.setRangeText === 'function') {
         messageInput.setRangeText(emoji, start, end, 'end');
       } else {
         messageInput.value = value.slice(0, start) + emoji + value.slice(end);
       }
-
       const nextPos = start + emoji.length;
       savedSelection = { start: nextPos, end: nextPos };
       autoResizeInput();
@@ -1298,10 +1400,7 @@
         const span = document.createElement('span');
         span.className = 'emoji-item';
         span.textContent = item.e;
-        span.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          insertEmojiAtCursor(item.e);
-        });
+        span.addEventListener('pointerdown', (e) => { e.preventDefault(); insertEmojiAtCursor(item.e); });
         frag.appendChild(span);
       });
       emojiGrid.innerHTML = "";
@@ -1372,6 +1471,8 @@
       const email = document.getElementById('loginEmail').value.trim();
       const pass = document.getElementById('loginPassword').value;
       try {
+        guestSession = null;
+        localStorage.removeItem('chat_mobile_guest_user');
         await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
         loginError.textContent = mapAuthError(err);
@@ -1389,6 +1490,8 @@
       const email = document.getElementById('regEmail').value.trim();
       const pass = document.getElementById('regPassword').value;
       try {
+        guestSession = null;
+        localStorage.removeItem('chat_mobile_guest_user');
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
         await updateProfile(cred.user, { displayName: name });
         currentUser = { ...cred.user, displayName: name };
@@ -1410,6 +1513,9 @@
     logoutBtn.addEventListener('click', async () => {
       guestSession = null;
       localStorage.removeItem('chat_mobile_guest_user');
+      if (unsubRoomMsgs) unsubRoomMsgs();
+      if (unsubLegacyMsgs) unsubLegacyMsgs();
+      if (unsubContacts) unsubContacts();
       try { await signOut(auth); } catch {}
       profileDrawer.classList.remove('open');
       document.body.classList.remove('profile-open');
@@ -1467,31 +1573,19 @@
 
       savedContacts.forEach(putContact);
       remoteContactsMap.forEach(putContact);
-      allMsgs.forEach(m => {
-        putContact({
-          uid: m.uid,
-          name: m.name,
-          email: m.email,
-          photoURL: m.photoURL,
-          lastTs: m.ts || 0
-        });
-      });
+      allMsgs.forEach(m => putContact({ uid: m.uid, name: m.name, email: m.email, photoURL: m.photoURL, lastTs: m.ts || 0 }));
       return map;
     }
 
     function updatePeerHeader(contactsMap) {
-      const list = Array.from(contactsMap.values()).sort((a, b) => b.lastTs - a.lastTs);
-      const activePeer = list.find(c => c.key === selectedPeerKey || c.uid === selectedPeerKey) || list[0] || null;
-      if (!activePeer) {
-        peerAvatar.textContent = '?';
-        peerLabel.textContent = `Sala ${roomId} • Toque em 👥 para convidar`;
+      if (chatMode === 'dm' && selectedPeerEmail) {
+        const peer = contactsMap.get(selectedPeerEmail) || { name: selectedPeerEmail.split('@')[0], email: selectedPeerEmail, photoURL: null };
+        updateAvatarEl(peerAvatar, peer.name, peer.photoURL);
+        peerLabel.textContent = `Individual • ${peer.name} (${peer.email})`;
         return;
       }
-      selectedPeerKey = activePeer.key;
-      safeSaveLocal(`chat_mobile_peer_${roomId}`, activePeer.key);
-      updateAvatarEl(peerAvatar, activePeer.name, activePeer.photoURL);
-      const contactText = activePeer.email ? `${activePeer.name} (${activePeer.email})` : activePeer.name;
-      peerLabel.textContent = `[${roomId}] ${contactText}`;
+      peerAvatar.textContent = '🌐';
+      peerLabel.textContent = `Sala Principal (${baseRoom})`;
     }
 
     function openContactsModal(contactsMap) {
@@ -1499,11 +1593,12 @@
       const list = Array.from(contactsMap.values()).sort((a, b) => b.lastTs - a.lastTs);
       contactsList.innerHTML = "";
       if (!list.length) {
-        contactsList.innerHTML = `<div class="empty-state">Nenhum contato ainda. Copie o link da sala ou salve um e-mail acima.</div>`;
+        contactsList.innerHTML = `<div class="empty-state">Nenhum contato ainda. Digite o e-mail acima para abrir um chat individual.</div>`;
       } else {
         list.forEach(c => {
+          const isActiveDm = chatMode === 'dm' && c.email === selectedPeerEmail;
           const item = document.createElement('div');
-          item.className = `contact-item ${(c.key === selectedPeerKey || c.uid === selectedPeerKey) ? 'active' : ''}`;
+          item.className = `contact-item ${isActiveDm ? 'active' : ''}`;
           const av = document.createElement('div');
           av.className = 'msg-avatar';
           updateAvatarEl(av, c.name, c.photoURL);
@@ -1512,9 +1607,7 @@
           meta.innerHTML = `<strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(getEmailLabel(c.email, c.name))}</span>`;
           item.append(av, meta);
           item.addEventListener('click', () => {
-            selectedPeerKey = c.key;
-            safeSaveLocal(`chat_mobile_peer_${roomId}`, c.key);
-            updatePeerHeader(contactsMap);
+            if (c.email) switchToDm(c.email);
             contactsModal.classList.remove('open');
           });
           contactsList.appendChild(item);
@@ -1531,26 +1624,21 @@
 
     emailInviteBtn.addEventListener('click', () => {
       const targetEmail = addContactEmailInput.value.trim();
-      const subject = encodeURIComponent(`Convite para o Chat Mobile — Sala ${roomId}`);
-      const body = encodeURIComponent(`Entre na mesma sala do Chat Mobile por este link:\n${shareUrl}`);
+      const subject = encodeURIComponent(`Convite para o Chat Mobile — ${baseRoom}`);
+      const body = encodeURIComponent(`Entre direto na sala do Chat Mobile por este link:\n${shareUrl}`);
       window.location.href = `mailto:${encodeURIComponent(targetEmail)}?subject=${subject}&body=${body}`;
     });
 
     addContactBtn.addEventListener('click', async () => {
       const email = addContactEmailInput.value.trim().toLowerCase();
       if (!email || !email.includes('@')) return;
-      const entry = {
-        uid: 'email_' + emailKey(email),
-        name: email.split('@')[0],
-        email,
-        photoURL: null,
-        lastTs: Date.now()
-      };
+      const entry = { uid: 'email_' + emailKey(email), name: email.split('@')[0], email, photoURL: null, lastTs: Date.now() };
       savedContacts.set(email, entry);
       safeSaveLocal(localContactsKey, JSON.stringify(Array.from(savedContacts.values())));
       addContactEmailInput.value = '';
-      try { await setDoc(doc(db, 'rooms', roomId, 'contacts', emailKey(email)), entry, { merge: true }); } catch {}
-      renderAllMessages();
+      try { await setDoc(doc(db, 'rooms', baseRoom, 'contacts', emailKey(email)), entry, { merge: true }); } catch {}
+      contactsModal.classList.remove('open');
+      switchToDm(email);
     });
 
     peerBar.addEventListener('click', () => openContactsModal(latestContactsMap));
@@ -1583,8 +1671,9 @@
 
     async function uploadPhotoForSync(file) {
       const active = getActiveUser();
+      const activeRoom = getActiveRoomId();
       try {
-        const storageRef = ref(storage, `chat_photos/${roomId}/${active.uid}/${Date.now()}_${file.name}`);
+        const storageRef = ref(storage, `chat_photos/${activeRoom}/${active.uid}/${Date.now()}_${file.name}`);
         const snap = await uploadBytes(storageRef, file);
         const url = await getDownloadURL(snap.ref);
         return { photoUrl: url, localPhotoId: null, synced: true };
@@ -1600,13 +1689,12 @@
 
     async function markAsRead(msgId, msg) {
       const active = getActiveUser();
+      const activeRoom = getActiveRoomId();
       if (!active || active.isGuest || !msgId || msgId.startsWith('local_') || msg.uid === active.uid || markedReadIds.has(msgId)) return;
       const readBy = Array.isArray(msg.readBy) ? msg.readBy : [];
       if (readBy.includes(active.uid)) { markedReadIds.add(msgId); return; }
       markedReadIds.add(msgId);
-      const refDoc = msg._source === 'legacy'
-        ? doc(db, 'messages', msgId)
-        : doc(db, 'rooms', roomId, 'messages', msgId);
+      const refDoc = msg._source === 'legacy' ? doc(db, 'messages', msgId) : doc(db, 'rooms', activeRoom, 'messages', msgId);
       try { await updateDoc(refDoc, { readBy: arrayUnion(active.uid), status: 'read' }); } catch {}
     }
 
@@ -1624,8 +1712,11 @@
 
       try {
         const active = getActiveUser();
+        const activeRoom = getActiveRoomId();
         const combined = new Map();
-        legacyMessagesMap.forEach((m, id) => combined.set(`legacy_${id}`, { ...m, id, _source: 'legacy' }));
+        if (chatMode === 'main') {
+          legacyMessagesMap.forEach((m, id) => combined.set(`legacy_${id}`, { ...m, id, _source: 'legacy' }));
+        }
         localMessages.forEach(m => combined.set(m.id, { ...m, _source: 'local' }));
         roomMessagesMap.forEach((m, id) => combined.set(id, { ...m, id, _source: 'room' }));
 
@@ -1646,6 +1737,9 @@
         }
 
         if (!list.length) {
+          emptyState.textContent = chatMode === 'dm' && selectedPeerEmail
+            ? `Conversa individual com ${selectedPeerEmail}. Mande a primeira mensagem! 💬`
+            : `Nenhuma mensagem na sala ${activeRoom} ainda. Digite algo! 💬`;
           frag.appendChild(emptyState);
         } else {
           for (const msg of list) {
@@ -1721,15 +1815,13 @@
               });
               balloon.querySelector('.del-btn')?.addEventListener('click', async () => {
                 localMessages = localMessages.filter(m => m.id !== msg.id);
-                safeSaveLocal(localMsgsKey, JSON.stringify(localMessages));
+                safeSaveLocal(getLocalMsgsKey(), JSON.stringify(localMessages));
                 roomMessagesMap.delete(msg.id);
                 legacyMessagesMap.delete(msg.id);
                 renderAllMessages();
                 if (!msg.id.startsWith('local_') && active && !active.isGuest) {
                   try {
-                    const targetRef = msg._source === 'legacy'
-                      ? doc(db, 'messages', msg.id)
-                      : doc(db, 'rooms', roomId, 'messages', msg.id);
+                    const targetRef = msg._source === 'legacy' ? doc(db, 'messages', msg.id) : doc(db, 'rooms', activeRoom, 'messages', msg.id);
                     await deleteDoc(targetRef);
                   } catch {}
                 }
@@ -1755,9 +1847,13 @@
       if (unsubLegacyMsgs) unsubLegacyMsgs();
       if (unsubContacts) unsubContacts();
 
-      const roomQ = query(collection(db, 'rooms', roomId, 'messages'), orderBy('createdAt', 'asc'));
+      roomMessagesMap.clear();
+      legacyMessagesMap.clear();
+
+      const activeRoom = getActiveRoomId();
+      const roomQ = query(collection(db, 'rooms', activeRoom, 'messages'), orderBy('createdAt', 'asc'));
       unsubRoomMsgs = onSnapshot(roomQ, (snap) => {
-        if (!guestSession) syncBanner.style.display = 'none';
+        setSyncStatus('live', null);
         roomMessagesMap.clear();
         snap.forEach(d => {
           const data = d.data();
@@ -1765,13 +1861,15 @@
           roomMessagesMap.set(d.id, { ...data, ts });
         });
         renderAllMessages();
-      }, () => {
-        syncBanner.textContent = `Sala "${roomId}" em modo local/resiliente: verifique as regras do Firestore para sincronizar.`;
-        syncBanner.style.display = 'block';
+      }, (err) => {
+        const denied = err?.code === 'permission-denied';
+        setSyncStatus('error', denied
+          ? `Firestore bloqueou a sala "${activeRoom}" (permission-denied). Libere rooms/{roomId}/{document=**}.`
+          : `Falha ao sincronizar a sala "${activeRoom}" (${err?.code || 'rede'}).`);
         renderAllMessages();
       });
 
-      if (roomId === 'sala-principal') {
+      if (activeRoom === MAIN_ROOM_ID) {
         const legacyQ = query(collection(db, 'messages'), orderBy('createdAt', 'asc'));
         unsubLegacyMsgs = onSnapshot(legacyQ, (snap) => {
           legacyMessagesMap.clear();
@@ -1784,7 +1882,7 @@
         }, () => {});
       }
 
-      const contactsQ = collection(db, 'rooms', roomId, 'contacts');
+      const contactsQ = collection(db, 'rooms', baseRoom, 'contacts');
       unsubContacts = onSnapshot(contactsQ, (snap) => {
         remoteContactsMap.clear();
         snap.forEach(d => {
@@ -1829,11 +1927,9 @@
       const active = getActiveUser();
       if (!active) return;
       const text = messageInput.value.trim();
-      if (!text && !pendingPhotoFile && !editingMessage) {
-        keepKeyboardOpen();
-        return;
-      }
+      if (!text && !pendingPhotoFile && !editingMessage) { keepKeyboardOpen(); return; }
 
+      const activeRoom = getActiveRoomId();
       const userName = active.displayName || active.email?.split('@')[0] || 'Usuário';
       const userAvatar = localStorage.getItem(`avatar_${active.uid}`) || active.photoURL || null;
       const isEditing = Boolean(editingMessage);
@@ -1843,9 +1939,7 @@
 
       try {
         let mediaPayload = {};
-        if (pendingPhotoFile) {
-          mediaPayload = await uploadPhotoForSync(pendingPhotoFile);
-        }
+        if (pendingPhotoFile) mediaPayload = await uploadPhotoForSync(pendingPhotoFile);
 
         if (isEditing) {
           const targetId = editingMessage.id;
@@ -1858,15 +1952,13 @@
             localPhotoId: mediaPayload.localPhotoId ?? editingMessage.localPhotoId ?? null
           };
           localMessages = localMessages.map(m => m.id === targetId ? { ...m, ...updated } : m);
-          safeSaveLocal(localMsgsKey, JSON.stringify(localMessages));
+          safeSaveLocal(getLocalMsgsKey(), JSON.stringify(localMessages));
           if (roomMessagesMap.has(targetId)) roomMessagesMap.set(targetId, { ...roomMessagesMap.get(targetId), ...updated });
           resetEditMode();
           renderAllMessages();
           if (!targetId.startsWith('local_') && !active.isGuest) {
             try {
-              const targetRef = editingMessage._source === 'legacy'
-                ? doc(db, 'messages', targetId)
-                : doc(db, 'rooms', roomId, 'messages', targetId);
+              const targetRef = editingMessage._source === 'legacy' ? doc(db, 'messages', targetId) : doc(db, 'rooms', activeRoom, 'messages', targetId);
               await updateDoc(targetRef, updated);
             } catch {}
           }
@@ -1890,7 +1982,7 @@
         };
 
         localMessages.push(msgObj);
-        safeSaveLocal(localMsgsKey, JSON.stringify(localMessages));
+        safeSaveLocal(getLocalMsgsKey(), JSON.stringify(localMessages));
         messageInput.value = '';
         savedSelection = { start: 0, end: 0 };
         autoResizeInput();
@@ -1899,7 +1991,7 @@
         renderAllMessages();
 
         try {
-          await addDoc(collection(db, 'rooms', roomId, 'messages'), {
+          await addDoc(collection(db, 'rooms', activeRoom, 'messages'), {
             uid: active.uid,
             name: userName,
             email: (active.email || '').toLowerCase(),
@@ -1911,9 +2003,11 @@
             photoUrl: mediaPayload.photoUrl || null,
             createdAt: serverTimestamp()
           });
-        } catch {
-          syncBanner.textContent = `Mensagem salva localmente na sala "${roomId}" (verifique as regras do Firestore para sincronizar).`;
-          syncBanner.style.display = 'block';
+        } catch (err) {
+          const denied = err?.code === 'permission-denied';
+          setSyncStatus('error', denied
+            ? `Firestore bloqueou envio na sala "${activeRoom}" (permission-denied).`
+            : `Mensagem salva só localmente na sala "${activeRoom}".`);
         }
       } finally {
         sendBtn.disabled = false;
@@ -1925,10 +2019,7 @@
     sendBtn.addEventListener('pointerdown', (e) => e.preventDefault());
     sendBtn.addEventListener('click', sendOrSaveMessage);
     messageInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendOrSaveMessage();
-      }
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendOrSaveMessage(); }
     });
 
     openProfileBtn.addEventListener('click', () => { profileDrawer.classList.add('open'); document.body.classList.add('profile-open'); });
@@ -1940,11 +2031,7 @@
       const active = getActiveUser();
       if (!file || !active) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
-        safeSaveLocal(`avatar_${active.uid}`, ev.target.result);
-        updateUserUI(active);
-        syncContactToRoom(active);
-      };
+      reader.onload = (ev) => { safeSaveLocal(`avatar_${active.uid}`, ev.target.result); updateUserUI(active); syncContactToRoom(active); };
       reader.readAsDataURL(file);
     });
 
