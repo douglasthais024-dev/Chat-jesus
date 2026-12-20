@@ -24,6 +24,8 @@
       --text-color: #f8fafc;
       --border-glass: rgba(255, 255, 255, 0.14);
       --transition-speed: 0.24s;
+      --viewport-height: 100dvh;
+      --viewport-offset-top: 0px;
     }
 
     body.profile-open {
@@ -42,8 +44,7 @@
 
     html, body {
       width: 100vw;
-      height: 100vh;
-      height: 100dvh;
+      height: var(--viewport-height);
       position: fixed;
       inset: 0;
       overflow: hidden;
@@ -117,10 +118,10 @@
 
     .app-container {
       position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
+      left: 0;
+      right: 0;
+      top: var(--viewport-offset-top);
+      height: var(--viewport-height);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -154,7 +155,7 @@
       color: #fff;
       overflow: hidden;
     }
-    .avatar img, .msg-avatar img, .profile-photo-preview img, .peer-mini-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .avatar img, .msg-avatar img, .msg-bubble-avatar img, .profile-photo-preview img, .peer-mini-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
     .status-dot { width: 11px; height: 11px; background: #22c55e; border-radius: 50%; position: absolute; bottom: 0; right: 0; border: 2px solid #0f172a; }
     .user-details { overflow: hidden; min-width: 0; }
     .user-details h3 { font-size: 0.92rem; font-weight: 700; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -217,13 +218,13 @@
     }
 
     .chat-area {
-      flex: 1;
-      min-height: 0;
-      padding: 14px;
+      flex: 1 1 auto;
+      min-height: 76px;
+      padding: 12px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 9px;
       background-color: var(--bg-chat-container);
       background-image: linear-gradient(rgba(9,13,22,0.45), rgba(9,13,22,0.45)), var(--chat-bg-image);
       background-size: cover;
@@ -245,7 +246,7 @@
     .empty-state {
       text-align: center;
       margin: auto;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       background: rgba(15, 23, 42, 0.86);
       color: #e2e8f0;
       padding: 12px 20px;
@@ -253,51 +254,83 @@
       border: 1px solid rgba(255,255,255,0.12);
     }
 
-    .message-row { display: flex; align-items: flex-end; gap: 8px; max-width: 88%; }
+    .message-row { display: flex; align-items: flex-end; gap: 6px; max-width: 82%; }
     .message-row.left { align-self: flex-start; }
     .message-row.right { align-self: flex-end; flex-direction: row-reverse; }
     .msg-avatar {
-      width: 34px;
-      height: 34px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       flex-shrink: 0;
       background: #0284c7;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.82rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: #fff;
       overflow: hidden;
-      border: 2px solid rgba(255,255,255,0.35);
+      border: 1.5px solid rgba(255,255,255,0.35);
     }
     .message-balloon {
-      padding: 10px 14px;
-      border-radius: 18px;
+      padding: 7px 11px;
+      border-radius: 14px;
       word-break: break-word;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.28);
-      font-size: 0.94rem;
-      line-height: 1.45;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      font-size: 0.86rem;
+      line-height: 1.38;
       border: 1px solid rgba(255,255,255,0.12);
+      min-width: 140px;
     }
     .message-row.left .message-balloon { background: var(--left-balloon-bg); color: var(--left-balloon-color); border-bottom-left-radius: 4px; }
     .message-row.right .message-balloon { background: var(--right-balloon-bg); color: var(--right-balloon-color); border-bottom-right-radius: 4px; }
-    .msg-author-name { font-size: 0.78rem; font-weight: 700; opacity: 0.92; margin-bottom: 3px; display: block; }
+
+    .msg-balloon-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+    .msg-bubble-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #fff;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+    .msg-identity {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.15;
+    }
+    .msg-author-name { font-size: 0.72rem; font-weight: 700; opacity: 0.95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .msg-email-name { font-size: 0.64rem; opacity: 0.82; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .msg-text strong { font-weight: 800; }
     .msg-text em { font-style: italic; }
     .msg-text s { text-decoration: line-through; opacity: 0.75; }
-    .msg-text code { background: rgba(0,0,0,0.22); padding: 1px 6px; border-radius: 6px; font-family: monospace; }
-    .msg-text pre { background: rgba(0,0,0,0.35); color: #f8fafc; padding: 10px; border-radius: 10px; overflow-x: auto; margin: 6px 0; font-family: monospace; font-size: 0.82rem; }
-    .msg-text blockquote { border-left: 3px solid #fbbf24; background: rgba(0,0,0,0.16); padding: 6px 10px; margin: 5px 0; border-radius: 0 8px 8px 0; font-style: italic; }
+    .msg-text code { background: rgba(0,0,0,0.22); padding: 1px 5px; border-radius: 6px; font-family: monospace; }
+    .msg-text pre { background: rgba(0,0,0,0.35); color: #f8fafc; padding: 8px; border-radius: 10px; overflow-x: auto; margin: 5px 0; font-family: monospace; font-size: 0.78rem; }
+    .msg-text blockquote { border-left: 3px solid #fbbf24; background: rgba(0,0,0,0.16); padding: 5px 8px; margin: 4px 0; border-radius: 0 8px 8px 0; font-style: italic; }
     .msg-text a { color: inherit; text-decoration: underline; font-weight: 600; }
 
-    .msg-media { max-width: 100%; max-height: 300px; border-radius: 12px; margin-top: 6px; display: block; object-fit: cover; cursor: zoom-in; }
-    .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 6px; font-size: 0.7rem; opacity: 0.85; margin-top: 5px; }
+    .msg-media { max-width: 100%; max-height: 240px; border-radius: 10px; margin-top: 5px; display: block; object-fit: cover; cursor: zoom-in; }
+    .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 5px; font-size: 0.66rem; opacity: 0.85; margin-top: 3px; }
     .receipt-status { font-weight: 700; }
     .receipt-status.read { color: #38bdf8; }
-    .msg-actions { display: inline-flex; gap: 6px; margin-left: 4px; }
-    .action-btn { background: none; border: none; color: inherit; font-size: 0.72rem; cursor: pointer; text-decoration: underline; }
+    .msg-actions { display: inline-flex; gap: 5px; margin-left: 2px; }
+    .action-btn { background: none; border: none; color: inherit; font-size: 0.68rem; cursor: pointer; text-decoration: underline; }
 
     .edit-banner, .pending-media-bar {
       display: none;
@@ -339,46 +372,67 @@
       cursor: pointer;
     }
 
-    .input-bar {
-      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)) 12px;
-      background: var(--panel-bg);
+    .composer-stack {
       display: flex;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      flex: 0 1 auto;
+      max-height: calc(var(--viewport-height) - 140px);
+      background: var(--panel-bg);
       border-top: 1px solid var(--border-glass);
       position: relative;
+      z-index: 12;
       flex-shrink: 0;
     }
-    .btn-icon { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--primary-light); padding: 6px; flex-shrink: 0; }
-    .input-wrapper { flex: 1; }
-    .input-wrapper input {
+    .input-bar {
       width: 100%;
-      padding: 11px 16px;
-      border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 24px;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) 10px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      flex: 1 1 auto;
+      min-height: 58px;
+      overflow: hidden;
+    }
+    .btn-icon { background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--primary-light); padding: 6px 4px; flex-shrink: 0; }
+    .input-wrapper { flex: 1; min-width: 0; display: flex; height: 100%; }
+    .input-wrapper textarea {
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      height: 42px;
+      max-height: none;
+      padding: 10px 15px;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 22px;
       outline: none;
-      background: rgba(0,0,0,0.34);
+      background: rgba(0,0,0,0.36);
       color: #fff;
       font-size: 16px;
+      line-height: 1.35;
+      resize: none;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .btn-send {
       background: linear-gradient(135deg, #2563eb, #4f46e5);
       color: #fff;
       border: none;
-      padding: 11px 18px;
-      border-radius: 24px;
+      padding: 10px 16px;
+      border-radius: 22px;
       cursor: pointer;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       flex-shrink: 0;
+      touch-action: manipulation;
     }
     .btn-send:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .emoji-picker {
       position: absolute;
-      bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+      bottom: 100%;
       left: 10px;
       right: 10px;
+      margin-bottom: 8px;
       background: rgba(15, 23, 42, 0.99);
       border: 1px solid var(--border-glass);
       border-radius: 18px;
@@ -389,6 +443,7 @@
       height: 310px;
       z-index: 25;
       box-shadow: 0 16px 40px rgba(0,0,0,0.65);
+      contain: layout style;
     }
     .emoji-picker.open { display: flex; }
     .emoji-search {
@@ -424,8 +479,19 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       align-content: start;
+      touch-action: pan-y;
     }
-    .emoji-item { font-size: 1.42rem; text-align: center; padding: 6px 0; cursor: pointer; border-radius: 8px; line-height: 1.2; user-select: none; }
+    .emoji-item {
+      font-size: 1.42rem;
+      text-align: center;
+      padding: 6px 0;
+      cursor: pointer;
+      border-radius: 8px;
+      line-height: 1.2;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
 
     .contacts-modal {
       position: fixed;
@@ -497,8 +563,7 @@
       right: -100%;
       width: 100%;
       max-width: 350px;
-      height: 100%;
-      height: 100dvh;
+      height: var(--viewport-height);
       background: rgba(15, 23, 42, 0.98);
       color: #f8fafc;
       border-left: 1px solid var(--border-glass);
@@ -628,30 +693,32 @@
       <button type="button" id="clearPendingMediaBtn">Remover</button>
     </div>
 
-    <div class="emoji-picker" id="emojiPicker">
-      <input type="text" class="emoji-search" id="emojiSearch" placeholder="Buscar emoji (ex: fogo, coracao, riso) ou colar...">
-      <div class="emoji-cats" id="emojiCats"></div>
-      <div class="emoji-grid" id="emojiGrid"></div>
-    </div>
-
-    <div class="format-toolbar">
-      <button type="button" class="format-btn" data-wrap="*"><strong>B</strong></button>
-      <button type="button" class="format-btn" data-wrap="_"><em>I</em></button>
-      <button type="button" class="format-btn" data-wrap="~"><s>S</s></button>
-      <button type="button" class="format-btn" data-wrap="`">&lt;/&gt;</button>
-      <button type="button" class="format-btn" data-prefix="> ">“”</button>
-    </div>
-
-    <div class="input-bar">
-      <button class="btn-icon" id="emojiBtn" title="Emojis sem limites">😀</button>
-      <button class="btn-icon" id="photoBtn" title="Enviar foto">📷</button>
-      <input type="file" id="photoInput" accept="image/*" style="display: none;">
-
-      <div class="input-wrapper">
-        <input type="text" id="messageInput" placeholder="Mensagem..." autocomplete="off">
+    <div class="composer-stack">
+      <div class="emoji-picker" id="emojiPicker">
+        <input type="text" class="emoji-search" id="emojiSearch" placeholder="Buscar emoji (ex: fogo, coracao, riso) ou colar...">
+        <div class="emoji-cats" id="emojiCats"></div>
+        <div class="emoji-grid" id="emojiGrid"></div>
       </div>
 
-      <button class="btn-send" id="sendBtn">Enviar</button>
+      <div class="format-toolbar">
+        <button type="button" class="format-btn" data-wrap="*"><strong>B</strong></button>
+        <button type="button" class="format-btn" data-wrap="_"><em>I</em></button>
+        <button type="button" class="format-btn" data-wrap="~"><s>S</s></button>
+        <button type="button" class="format-btn" data-wrap="`">&lt;/&gt;</button>
+        <button type="button" class="format-btn" data-prefix="> ">“”</button>
+      </div>
+
+      <div class="input-bar">
+        <button class="btn-icon" id="emojiBtn" title="Emojis sem limites">😀</button>
+        <button class="btn-icon" id="photoBtn" title="Enviar foto">📷</button>
+        <input type="file" id="photoInput" accept="image/*" style="display: none;">
+
+        <div class="input-wrapper">
+          <textarea id="messageInput" rows="1" placeholder="Mensagem..." autocomplete="off"></textarea>
+        </div>
+
+        <button class="btn-send" id="sendBtn">Enviar</button>
+      </div>
     </div>
 
     <div class="profile-drawer" id="profileDrawer">
@@ -729,6 +796,41 @@
     const db = getFirestore(app);
     const storage = getStorage(app);
 
+    let vpRaf = null;
+    let lastVpHeight = 0;
+    let lastVpTop = -1;
+    function syncVisualViewport() {
+      if (vpRaf) return;
+      vpRaf = requestAnimationFrame(() => {
+        vpRaf = null;
+        const vv = window.visualViewport;
+        if (!vv) return;
+        const h = Math.round(vv.height);
+        const top = Math.round(vv.offsetTop);
+        if (h === lastVpHeight && top === lastVpTop) return;
+        lastVpHeight = h;
+        lastVpTop = top;
+        document.documentElement.style.setProperty('--viewport-height', `${h}px`);
+        document.documentElement.style.setProperty('--viewport-offset-top', `${top}px`);
+      });
+    }
+    syncVisualViewport();
+    window.visualViewport?.addEventListener('resize', syncVisualViewport);
+    window.visualViewport?.addEventListener('scroll', syncVisualViewport);
+
+    function safeSaveLocal(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        if (key === 'chat_mobile_local_msgs') {
+          try {
+            const parsed = JSON.parse(value);
+            localStorage.setItem(key, JSON.stringify(parsed.slice(-40)));
+          } catch {}
+        }
+      }
+    }
+
     const COLOR_PALETTE = [
       { label: "Azul", hex: "#2563eb", light: false },
       { label: "Branco", hex: "#f8fafc", light: true },
@@ -790,6 +892,13 @@
       return (0.299 * r + 0.587 * g + 0.114 * b) > 165;
     }
 
+    function getEmailLabel(email = "", fallbackName = "Usuário") {
+      if (email && email.includes("@")) return email;
+      if (email) return email;
+      const slug = (fallbackName || "usuario").toLowerCase().replace(/[^a-z0-9]/g, "");
+      return `${slug || "usuario"}@chatmobile.local`;
+    }
+
     const photoUrlCache = new Map();
     function openPhotoDB() {
       return new Promise((resolve, reject) => {
@@ -812,15 +921,17 @@
     }
     async function getPhotoLocalUrl(id) {
       if (photoUrlCache.has(id)) return photoUrlCache.get(id);
-      const idb = await openPhotoDB();
-      const url = await new Promise((resolve) => {
-        const tx = idb.transaction("photos", "readonly");
-        const req = tx.objectStore("photos").get(id);
-        req.onsuccess = () => resolve(req.result ? URL.createObjectURL(req.result) : null);
-        req.onerror = () => resolve(null);
-      });
-      if (url) photoUrlCache.set(id, url);
-      return url;
+      try {
+        const idb = await openPhotoDB();
+        const url = await new Promise((resolve) => {
+          const tx = idb.transaction("photos", "readonly");
+          const req = tx.objectStore("photos").get(id);
+          req.onsuccess = () => resolve(req.result ? URL.createObjectURL(req.result) : null);
+          req.onerror = () => resolve(null);
+        });
+        if (url) photoUrlCache.set(id, url);
+        return url;
+      } catch { return null; }
     }
 
     const authOverlay = document.getElementById('authOverlay');
@@ -886,15 +997,73 @@
     let unsubscribeMessages = null;
     let editingMessage = null;
     let pendingPhotoFile = null;
-    let localMessages = JSON.parse(localStorage.getItem('chat_mobile_local_msgs') || '[]');
+    let localMessages = [];
+    try { localMessages = JSON.parse(localStorage.getItem('chat_mobile_local_msgs') || '[]'); } catch { localMessages = []; }
     let remoteMessagesMap = new Map();
-    const markedReadIds = new Set(JSON.parse(sessionStorage.getItem('chat_mobile_read_ids') || '[]'));
+    const markedReadIds = new Set();
     let visibleLimit = 80;
     let selectedPeerUid = localStorage.getItem('chat_mobile_peer_uid') || null;
     let activeEmojiCat = "Todos";
     let isRendering = false;
     let renderQueued = false;
     let latestContactsMap = new Map();
+    let lastInputHeight = 42;
+    let savedSelection = { start: null, end: null };
+
+    function saveCursorPosition() {
+      if (document.activeElement === messageInput) {
+        savedSelection = {
+          start: messageInput.selectionStart ?? messageInput.value.length,
+          end: messageInput.selectionEnd ?? messageInput.value.length
+        };
+      }
+    }
+    messageInput.addEventListener('keyup', saveCursorPosition);
+    messageInput.addEventListener('click', saveCursorPosition);
+    messageInput.addEventListener('select', saveCursorPosition);
+
+    function autoResizeInput() {
+      const prevScrollTop = messageInput.scrollTop;
+      messageInput.style.height = 'auto';
+      const maxAllowed = Math.max(88, (window.visualViewport?.height || window.innerHeight) - 190);
+      const nextHeight = Math.max(42, Math.min(messageInput.scrollHeight, maxAllowed));
+      if (nextHeight !== lastInputHeight) {
+        lastInputHeight = nextHeight;
+        messageInput.style.height = `${nextHeight}px`;
+      } else {
+        messageInput.style.height = `${lastInputHeight}px`;
+      }
+      messageInput.scrollTop = prevScrollTop;
+    }
+    messageInput.addEventListener('input', () => {
+      saveCursorPosition();
+      autoResizeInput();
+    });
+
+    function keepKeyboardOpen() {
+      if (!authOverlay.classList.contains('hidden')) return;
+      if (document.activeElement === messageInput) return;
+      try { messageInput.focus({ preventScroll: true }); } catch { messageInput.focus(); }
+    }
+
+    function insertEmojiAtCursor(emoji) {
+      const start = savedSelection.start ?? messageInput.selectionStart ?? messageInput.value.length;
+      const end = savedSelection.end ?? messageInput.selectionEnd ?? messageInput.value.length;
+      const value = messageInput.value;
+
+      if (typeof messageInput.setRangeText === 'function') {
+        messageInput.setRangeText(emoji, start, end, 'end');
+      } else {
+        messageInput.value = value.slice(0, start) + emoji + value.slice(end);
+      }
+
+      const nextPos = start + emoji.length;
+      savedSelection = { start: nextPos, end: nextPos };
+      autoResizeInput();
+      if (document.activeElement === messageInput) {
+        try { messageInput.setSelectionRange(nextPos, nextPos); } catch {}
+      }
+    }
 
     function buildPresets(container, side) {
       container.innerHTML = "";
@@ -915,12 +1084,12 @@
         document.documentElement.style.setProperty('--left-balloon-bg', hex);
         document.documentElement.style.setProperty('--left-balloon-color', textHex);
         leftColorPicker.value = hex;
-        localStorage.setItem('left_color', hex);
+        safeSaveLocal('left_color', hex);
       } else {
         document.documentElement.style.setProperty('--right-balloon-bg', hex);
         document.documentElement.style.setProperty('--right-balloon-color', textHex);
         rightColorPicker.value = hex;
-        localStorage.setItem('right_color', hex);
+        safeSaveLocal('right_color', hex);
       }
     }
     buildPresets(leftPresets, 'left');
@@ -942,7 +1111,7 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(em, 80, 88);
-        localStorage.setItem(`avatar_${currentUser.uid}`, canvas.toDataURL('image/png'));
+        safeSaveLocal(`avatar_${currentUser.uid}`, canvas.toDataURL('image/png'));
         updateUserUI(currentUser);
       });
       avatarPresets.appendChild(btn);
@@ -955,6 +1124,7 @@
         btn.type = 'button';
         btn.className = `emoji-cat-btn ${cat.name === activeEmojiCat ? 'active' : ''}`;
         btn.textContent = cat.name;
+        btn.addEventListener('pointerdown', (e) => e.preventDefault());
         btn.addEventListener('click', () => { activeEmojiCat = cat.name; renderEmojiPicker(); });
         emojiCats.appendChild(btn);
       });
@@ -969,7 +1139,10 @@
         const span = document.createElement('span');
         span.className = 'emoji-item';
         span.textContent = item.e;
-        span.addEventListener('click', () => { messageInput.value += item.e; messageInput.focus(); });
+        span.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          insertEmojiAtCursor(item.e);
+        });
         frag.appendChild(span);
       });
       emojiGrid.innerHTML = "";
@@ -978,13 +1151,21 @@
     renderEmojiPicker();
 
     emojiSearch.addEventListener('input', renderEmojiPicker);
+    emojiBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      saveCursorPosition();
+    });
     emojiBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      saveCursorPosition();
       emojiPicker.classList.toggle('open');
       if (emojiPicker.classList.contains('open')) renderEmojiPicker();
+      keepKeyboardOpen();
     });
-    document.addEventListener('click', (e) => {
-      if (!emojiPicker.contains(e.target) && e.target !== emojiBtn) emojiPicker.classList.remove('open');
+    document.addEventListener('pointerdown', (e) => {
+      if (!emojiPicker.contains(e.target) && e.target !== emojiBtn) {
+        emojiPicker.classList.remove('open');
+      }
     });
 
     closeLightboxBtn.addEventListener('click', () => photoLightbox.classList.remove('open'));
@@ -1007,20 +1188,23 @@
     }
 
     document.querySelectorAll('.format-btn').forEach(btn => {
+      btn.addEventListener('pointerdown', (e) => e.preventDefault());
       btn.addEventListener('click', () => {
-        const start = messageInput.selectionStart ?? messageInput.value.length;
-        const end = messageInput.selectionEnd ?? messageInput.value.length;
+        const start = savedSelection.start ?? messageInput.selectionStart ?? messageInput.value.length;
+        const end = savedSelection.end ?? messageInput.selectionEnd ?? messageInput.value.length;
         const text = messageInput.value;
         const selected = text.slice(start, end);
+        let insert = '';
         if (btn.dataset.wrap) {
           const w = btn.dataset.wrap;
-          const val = `${w}${selected || 'texto'}${w}`;
-          messageInput.value = text.slice(0, start) + val + text.slice(end);
-          messageInput.focus();
+          insert = `${w}${selected || 'texto'}${w}`;
         } else if (btn.dataset.prefix) {
-          messageInput.value = text.slice(0, start) + btn.dataset.prefix + selected + text.slice(end);
-          messageInput.focus();
+          insert = `${btn.dataset.prefix}${selected}`;
         }
+        messageInput.value = text.slice(0, start) + insert + text.slice(end);
+        savedSelection = { start: start + insert.length, end: start + insert.length };
+        autoResizeInput();
+        keepKeyboardOpen();
       });
     });
 
@@ -1107,7 +1291,7 @@
         return;
       }
       selectedPeerUid = activePeer.uid;
-      localStorage.setItem('chat_mobile_peer_uid', activePeer.uid);
+      safeSaveLocal('chat_mobile_peer_uid', activePeer.uid);
       updateAvatarEl(peerAvatar, activePeer.name, activePeer.photoURL);
       const contactText = activePeer.email ? `${activePeer.name} (${activePeer.email})` : activePeer.name;
       peerLabel.textContent = `Falando com: ${contactText}`;
@@ -1127,11 +1311,11 @@
           updateAvatarEl(av, c.name, c.photoURL);
           const meta = document.createElement('div');
           meta.className = 'contact-meta';
-          meta.innerHTML = `<strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(c.email || 'Sem e-mail público')}</span>`;
+          meta.innerHTML = `<strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(getEmailLabel(c.email, c.name))}</span>`;
           item.append(av, meta);
           item.addEventListener('click', () => {
             selectedPeerUid = c.uid;
-            localStorage.setItem('chat_mobile_peer_uid', c.uid);
+            safeSaveLocal('chat_mobile_peer_uid', c.uid);
             updatePeerHeader(contactsMap);
             contactsModal.classList.remove('open');
           });
@@ -1145,7 +1329,7 @@
     openContactsBtn.addEventListener('click', () => openContactsModal(latestContactsMap));
     closeContactsBtn.addEventListener('click', () => contactsModal.classList.remove('open'));
 
-    function compressImageToDataUrl(file, maxDim = 1280, quality = 0.78) {
+    function compressImageToDataUrl(file, maxDim = 1024, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -1178,8 +1362,8 @@
       } catch {
         const localId = await savePhotoLocal(file);
         try {
-          const compressed = await compressImageToDataUrl(file, 1024, 0.72);
-          if (compressed.length < 680000) return { photoUrl: compressed, localPhotoId: localId, synced: true };
+          const compressed = await compressImageToDataUrl(file, 960, 0.7);
+          if (compressed.length < 620000) return { photoUrl: compressed, localPhotoId: localId, synced: true };
         } catch {}
         return { photoUrl: null, localPhotoId: localId, synced: false };
       }
@@ -1190,7 +1374,6 @@
       const readBy = Array.isArray(msg.readBy) ? msg.readBy : [];
       if (readBy.includes(currentUser.uid)) { markedReadIds.add(msgId); return; }
       markedReadIds.add(msgId);
-      sessionStorage.setItem('chat_mobile_read_ids', JSON.stringify(Array.from(markedReadIds)));
       try { await updateDoc(doc(db, 'messages', msgId), { readBy: arrayUnion(currentUser.uid), status: 'read' }); } catch {}
     }
 
@@ -1222,37 +1405,48 @@
         if (!list.length) {
           frag.appendChild(emptyState);
         } else {
-          const photoUrls = await Promise.all(list.map(async (msg) => {
-            if (msg.photoUrl) return msg.photoUrl;
-            if (msg.localPhotoId) return await getPhotoLocalUrl(msg.localPhotoId);
-            return null;
-          }));
-
-          list.forEach((msg, idx) => {
+          for (const msg of list) {
             const isMe = currentUser && msg.uid === currentUser.uid;
             if (!isMe) markAsRead(msg.id, msg);
+
+            const senderPhoto = msg.photoURL || (isMe && currentUser ? (localStorage.getItem(`avatar_${currentUser.uid}`) || currentUser.photoURL || null) : null);
+            const senderName = msg.name || (isMe && currentUser ? (currentUser.displayName || currentUser.email?.split('@')[0] || 'Você') : 'Usuário');
+            const senderEmail = getEmailLabel(msg.email || (isMe && currentUser ? currentUser.email : ''), senderName);
 
             const row = document.createElement('div');
             row.className = `message-row ${isMe ? 'right' : 'left'}`;
 
             const avatar = document.createElement('div');
             avatar.className = 'msg-avatar';
-            updateAvatarEl(avatar, msg.name, msg.photoURL);
+            updateAvatarEl(avatar, senderName, senderPhoto);
 
             const balloon = document.createElement('div');
             balloon.className = 'message-balloon';
 
-            const photoSrc = photoUrls[idx];
-            let html = '';
-            if (!isMe) html += `<span class="msg-author-name">${escapeHtml(msg.name || 'Usuário')}</span>`;
-            if (msg.text) html += `<div class="msg-text">${formatMessageText(msg.text)}</div>`;
-            if (photoSrc) html += `<img src="${photoSrc}" class="msg-media" alt="Foto">`;
+            const bubbleHeader = document.createElement('div');
+            bubbleHeader.className = 'msg-balloon-header';
+            const bubbleAvatar = document.createElement('span');
+            bubbleAvatar.className = 'msg-bubble-avatar';
+            updateAvatarEl(bubbleAvatar, senderName, senderPhoto);
+
+            const identity = document.createElement('div');
+            identity.className = 'msg-identity';
+            identity.innerHTML = `<span class="msg-author-name">${escapeHtml(senderName)}</span><span class="msg-email-name">${escapeHtml(senderEmail)}</span>`;
+            bubbleHeader.append(bubbleAvatar, identity);
+            balloon.appendChild(bubbleHeader);
+
+            let photoSrc = msg.photoUrl || null;
+            if (!photoSrc && msg.localPhotoId) photoSrc = await getPhotoLocalUrl(msg.localPhotoId);
+
+            let bodyHtml = '';
+            if (msg.text) bodyHtml += `<div class="msg-text">${formatMessageText(msg.text)}</div>`;
+            if (photoSrc) bodyHtml += `<img src="${photoSrc}" class="msg-media" alt="Foto">`;
 
             const timeStr = msg.ts ? new Date(msg.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : 'Agora';
             const isRead = Array.isArray(msg.readBy) ? msg.readBy.some(u => u !== msg.uid) : msg.status === 'read';
             const receiptHtml = isMe ? `<span class="receipt-status ${isRead ? 'read' : ''}">${isRead ? '✓✓ Lida' : '✓ Enviada'}</span>` : '';
 
-            html += `<div class="msg-meta">
+            bodyHtml += `<div class="msg-meta">
               ${msg.edited ? '<span>editado</span>' : ''}
               <span>${timeStr}</span>
               ${receiptHtml}
@@ -1262,7 +1456,10 @@
               </span>` : ''}
             </div>`;
 
-            balloon.innerHTML = html;
+            const bodyWrap = document.createElement('div');
+            bodyWrap.innerHTML = bodyHtml;
+            balloon.appendChild(bodyWrap);
+
             row.append(avatar, balloon);
             frag.appendChild(row);
 
@@ -1273,22 +1470,24 @@
               balloon.querySelector('.edit-btn')?.addEventListener('click', () => {
                 editingMessage = msg;
                 messageInput.value = msg.text || '';
-                messageInput.focus();
+                savedSelection = { start: messageInput.value.length, end: messageInput.value.length };
+                autoResizeInput();
+                keepKeyboardOpen();
                 sendBtn.textContent = 'Salvar';
                 editBanner.classList.add('active');
               });
               balloon.querySelector('.del-btn')?.addEventListener('click', async () => {
                 localMessages = localMessages.filter(m => m.id !== msg.id);
-                localStorage.setItem('chat_mobile_local_msgs', JSON.stringify(localMessages.slice(-200)));
+                safeSaveLocal('chat_mobile_local_msgs', JSON.stringify(localMessages));
                 remoteMessagesMap.delete(msg.id);
                 renderAllMessages();
                 if (!msg.id.startsWith('local_')) { try { await deleteDoc(doc(db, 'messages', msg.id)); } catch {} }
               });
             }
-          });
+          }
         }
 
-        const wasNearBottom = chatArea.scrollHeight - chatArea.scrollTop - chatArea.clientHeight < 140;
+        const wasNearBottom = chatArea.scrollHeight - chatArea.scrollTop - chatArea.clientHeight < 160;
         chatArea.innerHTML = "";
         chatArea.appendChild(frag);
         if (wasNearBottom || chatArea.scrollTop === 0) {
@@ -1333,9 +1532,12 @@
       sendBtn.textContent = 'Enviar';
       clearPendingMedia();
       messageInput.value = '';
+      savedSelection = { start: 0, end: 0 };
+      autoResizeInput();
     }
     cancelEditBtn.addEventListener('click', resetEditMode);
 
+    photoBtn.addEventListener('pointerdown', (e) => e.preventDefault());
     photoBtn.addEventListener('click', () => photoInput.click());
     photoInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -1347,15 +1549,18 @@
     });
 
     async function sendOrSaveMessage() {
-      if (!currentUser || sendBtn.disabled) return;
+      if (!currentUser) return;
       const text = messageInput.value.trim();
-      if (!text && !pendingPhotoFile && !editingMessage) return;
+      if (!text && !pendingPhotoFile && !editingMessage) {
+        keepKeyboardOpen();
+        return;
+      }
 
       const userName = currentUser.displayName || currentUser.email?.split('@')[0] || 'Usuário';
       const userAvatar = localStorage.getItem(`avatar_${currentUser.uid}`) || currentUser.photoURL || null;
+      const isEditing = Boolean(editingMessage);
 
       sendBtn.disabled = true;
-      const prevBtnLabel = editingMessage ? 'Salvar' : 'Enviar';
       if (pendingPhotoFile) sendBtn.textContent = 'Enviando...';
 
       try {
@@ -1364,19 +1569,22 @@
           mediaPayload = await uploadPhotoForSync(pendingPhotoFile);
         }
 
-        if (editingMessage) {
+        if (isEditing) {
+          const targetId = editingMessage.id;
           const updated = {
             text,
             edited: true,
+            photoURL: userAvatar,
+            email: currentUser.email || editingMessage.email || '',
             photoUrl: mediaPayload.photoUrl ?? editingMessage.photoUrl ?? null,
             localPhotoId: mediaPayload.localPhotoId ?? editingMessage.localPhotoId ?? null
           };
-          localMessages = localMessages.map(m => m.id === editingMessage.id ? { ...m, ...updated } : m);
-          localStorage.setItem('chat_mobile_local_msgs', JSON.stringify(localMessages.slice(-200)));
-          if (remoteMessagesMap.has(editingMessage.id)) remoteMessagesMap.set(editingMessage.id, { ...remoteMessagesMap.get(editingMessage.id), ...updated });
-          if (!editingMessage.id.startsWith('local_')) { try { await updateDoc(doc(db, 'messages', editingMessage.id), updated); } catch {} }
+          localMessages = localMessages.map(m => m.id === targetId ? { ...m, ...updated } : m);
+          safeSaveLocal('chat_mobile_local_msgs', JSON.stringify(localMessages));
+          if (remoteMessagesMap.has(targetId)) remoteMessagesMap.set(targetId, { ...remoteMessagesMap.get(targetId), ...updated });
           resetEditMode();
           renderAllMessages();
+          if (!targetId.startsWith('local_')) { try { await updateDoc(doc(db, 'messages', targetId), updated); } catch {} }
           return;
         }
 
@@ -1397,8 +1605,10 @@
         };
 
         localMessages.push(msgObj);
-        localStorage.setItem('chat_mobile_local_msgs', JSON.stringify(localMessages.slice(-200)));
+        safeSaveLocal('chat_mobile_local_msgs', JSON.stringify(localMessages));
         messageInput.value = '';
+        savedSelection = { start: 0, end: 0 };
+        autoResizeInput();
         clearPendingMedia();
         emojiPicker.classList.remove('open');
         renderAllMessages();
@@ -1423,11 +1633,18 @@
       } finally {
         sendBtn.disabled = false;
         sendBtn.textContent = editingMessage ? 'Salvar' : 'Enviar';
+        keepKeyboardOpen();
       }
     }
 
+    sendBtn.addEventListener('pointerdown', (e) => e.preventDefault());
     sendBtn.addEventListener('click', sendOrSaveMessage);
-    messageInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendOrSaveMessage(); } });
+    messageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendOrSaveMessage();
+      }
+    });
 
     openProfileBtn.addEventListener('click', () => { profileDrawer.classList.add('open'); document.body.classList.add('profile-open'); });
     closeProfileBtn.addEventListener('click', () => { profileDrawer.classList.remove('open'); document.body.classList.remove('profile-open'); });
@@ -1437,13 +1654,13 @@
       const file = e.target.files[0];
       if (!file || !currentUser) return;
       const reader = new FileReader();
-      reader.onload = (ev) => { localStorage.setItem(`avatar_${currentUser.uid}`, ev.target.result); updateUserUI(currentUser); };
+      reader.onload = (ev) => { safeSaveLocal(`avatar_${currentUser.uid}`, ev.target.result); updateUserUI(currentUser); };
       reader.readAsDataURL(file);
     });
 
     function applyWallpaper(wp) {
       document.documentElement.style.setProperty('--chat-bg-image', wp);
-      localStorage.setItem('chat_wp', wp);
+      safeSaveLocal('chat_wp', wp);
     }
     document.querySelectorAll('.wallpaper-thumb').forEach(thumb => {
       thumb.addEventListener('click', () => {
