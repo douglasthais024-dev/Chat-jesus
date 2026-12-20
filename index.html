@@ -114,6 +114,18 @@
       cursor: pointer;
       margin-top: 4px;
     }
+    .btn-quick-enter {
+      background: rgba(255,255,255,0.08);
+      color: #bae6fd;
+      border: 1px solid rgba(96,165,250,0.4);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      width: 100%;
+    }
     .auth-error { color: #fca5a5; font-size: 0.84rem; text-align: center; display: none; background: rgba(239,68,68,0.16); padding: 8px; border-radius: 8px; }
 
     .app-container {
@@ -601,27 +613,14 @@
     <div class="auth-card">
       <div class="auth-brand">
         <h2>Chat Mobile ⭐</h2>
-        <p>Tela infinita, emojis sem limites e perfil de conversa</p>
+        <p>Entre com sua conta ou cadastre-se para conversar</p>
       </div>
       <div class="auth-tabs">
-        <button class="auth-tab active" id="tabLoginBtn">Entrar</button>
-        <button class="auth-tab" id="tabRegisterBtn">Cadastrar</button>
+        <button class="auth-tab active" id="tabRegisterBtn">Cadastrar</button>
+        <button class="auth-tab" id="tabLoginBtn">Entrar</button>
       </div>
 
-      <form class="auth-form active" id="loginForm">
-        <div class="form-group">
-          <label>E-mail</label>
-          <input type="email" id="loginEmail" required placeholder="seu@email.com">
-        </div>
-        <div class="form-group">
-          <label>Senha</label>
-          <input type="password" id="loginPassword" required placeholder="••••••••">
-        </div>
-        <div class="auth-error" id="loginError"></div>
-        <button type="submit" class="btn-auth">Entrar no Chat Mobile</button>
-      </form>
-
-      <form class="auth-form" id="registerForm">
+      <form class="auth-form active" id="registerForm">
         <div class="form-group">
           <label>Seu Nome</label>
           <input type="text" id="regName" required placeholder="Ex: Lucas">
@@ -635,7 +634,22 @@
           <input type="password" id="regPassword" required placeholder="Mínimo 6 caracteres">
         </div>
         <div class="auth-error" id="regError"></div>
-        <button type="submit" class="btn-auth">Criar Conta</button>
+        <button type="submit" class="btn-auth" id="regSubmitBtn">Criar Conta e Entrar</button>
+        <button type="button" class="btn-quick-enter" id="quickEnterRegBtn">Entrar direto com Nome e E-mail</button>
+      </form>
+
+      <form class="auth-form" id="loginForm">
+        <div class="form-group">
+          <label>E-mail</label>
+          <input type="email" id="loginEmail" required placeholder="seu@email.com">
+        </div>
+        <div class="form-group">
+          <label>Senha</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••">
+        </div>
+        <div class="auth-error" id="loginError"></div>
+        <button type="submit" class="btn-auth" id="loginSubmitBtn">Entrar no Chat Mobile</button>
+        <button type="button" class="btn-quick-enter" id="quickEnterLoginBtn">Entrar direto com E-mail</button>
       </form>
     </div>
   </div>
@@ -941,6 +955,10 @@
     const registerForm = document.getElementById('registerForm');
     const loginError = document.getElementById('loginError');
     const regError = document.getElementById('regError');
+    const regSubmitBtn = document.getElementById('regSubmitBtn');
+    const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+    const quickEnterRegBtn = document.getElementById('quickEnterRegBtn');
+    const quickEnterLoginBtn = document.getElementById('quickEnterLoginBtn');
 
     const syncBanner = document.getElementById('syncBanner');
     const chatArea = document.getElementById('chatArea');
@@ -994,6 +1012,8 @@
     const logoutBtn = document.getElementById('logoutBtn');
 
     let currentUser = null;
+    let guestSession = null;
+    try { guestSession = JSON.parse(localStorage.getItem('chat_mobile_guest_user') || 'null'); } catch { guestSession = null; }
     let unsubscribeMessages = null;
     let editingMessage = null;
     let pendingPhotoFile = null;
@@ -1009,6 +1029,39 @@
     let latestContactsMap = new Map();
     let lastInputHeight = 42;
     let savedSelection = { start: null, end: null };
+
+    function getActiveUser() {
+      return currentUser || guestSession;
+    }
+
+    function mapAuthError(err) {
+      const code = err?.code || '';
+      if (code === 'auth/email-already-in-use') return 'Este e-mail já tem cadastro. Clique na aba "Entrar" para acessar.';
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return 'E-mail ou senha incorretos.';
+      if (code === 'auth/invalid-email') return 'Digite um e-mail válido (ex: nome@email.com).';
+      if (code === 'auth/weak-password') return 'A senha precisa ter pelo menos 6 caracteres.';
+      if (code === 'auth/operation-not-allowed') return 'O login por e-mail está desativado no Firebase. Use "Entrar direto com Nome e E-mail".';
+      if (code === 'auth/network-request-failed') return 'Sem conexão com a internet. Tente novamente.';
+      return `Erro ao autenticar (${code || 'desconhecido'}). Use "Entrar direto com Nome e E-mail".`;
+    }
+
+    function activateSession(userObj) {
+      authOverlay.classList.add('hidden');
+      updateUserUI(userObj);
+      loadPreferences();
+      listenMessages();
+    }
+
+    function enterGuestMode(nameRaw, emailRaw) {
+      const email = (emailRaw || '').trim().toLowerCase() || 'convidado@chatmobile.local';
+      const name = (nameRaw || '').trim() || email.split('@')[0] || 'Convidado';
+      const uid = 'guest_' + btoa(unescape(encodeURIComponent(email))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24);
+      guestSession = { uid, displayName: name, email, photoURL: null, isGuest: true };
+      safeSaveLocal('chat_mobile_guest_user', JSON.stringify(guestSession));
+      syncBanner.textContent = 'Entrou no modo rápido (Nome + E-mail). Mensagens sincronizam no Firestore quando liberado.';
+      syncBanner.style.display = 'block';
+      activateSession(guestSession);
+    }
 
     function saveCursorPosition() {
       if (document.activeElement === messageInput) {
@@ -1101,7 +1154,8 @@
       btn.className = 'avatar-preset-btn';
       btn.textContent = em;
       btn.addEventListener('click', () => {
-        if (!currentUser) return;
+        const active = getActiveUser();
+        if (!active) return;
         const canvas = document.createElement('canvas');
         canvas.width = 160; canvas.height = 160;
         const ctx = canvas.getContext('2d');
@@ -1111,8 +1165,8 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(em, 80, 88);
-        safeSaveLocal(`avatar_${currentUser.uid}`, canvas.toDataURL('image/png'));
-        updateUserUI(currentUser);
+        safeSaveLocal(`avatar_${active.uid}`, canvas.toDataURL('image/png'));
+        updateUserUI(active);
       });
       avatarPresets.appendChild(btn);
     });
@@ -1214,30 +1268,54 @@
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       loginError.style.display = 'none';
+      loginSubmitBtn.disabled = true;
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPassword').value;
       try {
-        await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
-      } catch {
-        loginError.textContent = "E-mail ou senha inválidos.";
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        loginError.textContent = mapAuthError(err);
         loginError.style.display = 'block';
+      } finally {
+        loginSubmitBtn.disabled = false;
       }
     });
 
     registerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       regError.style.display = 'none';
+      regSubmitBtn.disabled = true;
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const pass = document.getElementById('regPassword').value;
       try {
-        const cred = await createUserWithEmailAndPassword(auth, document.getElementById('regEmail').value.trim(), document.getElementById('regPassword').value);
-        await updateProfile(cred.user, { displayName: document.getElementById('regName').value.trim() });
-      } catch {
-        regError.textContent = "Não foi possível criar a conta (senha mín. 6 caracteres).";
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await updateProfile(cred.user, { displayName: name });
+        currentUser = { ...cred.user, displayName: name };
+        activateSession(currentUser);
+      } catch (err) {
+        regError.textContent = mapAuthError(err);
         regError.style.display = 'block';
+      } finally {
+        regSubmitBtn.disabled = false;
       }
     });
 
+    quickEnterRegBtn.addEventListener('click', () => {
+      enterGuestMode(document.getElementById('regName').value, document.getElementById('regEmail').value);
+    });
+    quickEnterLoginBtn.addEventListener('click', () => {
+      const email = document.getElementById('loginEmail').value;
+      enterGuestMode(email.split('@')[0], email);
+    });
+
     logoutBtn.addEventListener('click', async () => {
-      await signOut(auth);
+      guestSession = null;
+      localStorage.removeItem('chat_mobile_guest_user');
+      try { await signOut(auth); } catch {}
       profileDrawer.classList.remove('open');
       document.body.classList.remove('profile-open');
+      authOverlay.classList.remove('hidden');
     });
 
     function updateAvatarEl(el, name, photoURL) {
@@ -1256,10 +1334,11 @@
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
       if (user) {
-        authOverlay.classList.add('hidden');
-        updateUserUI(user);
-        loadPreferences();
-        listenMessages();
+        guestSession = null;
+        localStorage.removeItem('chat_mobile_guest_user');
+        activateSession(user);
+      } else if (guestSession) {
+        activateSession(guestSession);
       } else {
         authOverlay.classList.remove('hidden');
         if (unsubscribeMessages) unsubscribeMessages();
@@ -1268,8 +1347,9 @@
 
     function getContactsMap(allMsgs) {
       const map = new Map();
+      const active = getActiveUser();
       allMsgs.forEach(m => {
-        if (!m.uid || (currentUser && m.uid === currentUser.uid)) return;
+        if (!m.uid || (active && m.uid === active.uid)) return;
         const prev = map.get(m.uid) || {};
         map.set(m.uid, {
           uid: m.uid,
@@ -1354,8 +1434,9 @@
     }
 
     async function uploadPhotoForSync(file) {
+      const active = getActiveUser();
       try {
-        const storageRef = ref(storage, `chat_photos/${currentUser.uid}/${Date.now()}_${file.name}`);
+        const storageRef = ref(storage, `chat_photos/${active.uid}/${Date.now()}_${file.name}`);
         const snap = await uploadBytes(storageRef, file);
         const url = await getDownloadURL(snap.ref);
         return { photoUrl: url, localPhotoId: null, synced: true };
@@ -1370,11 +1451,12 @@
     }
 
     async function markAsRead(msgId, msg) {
-      if (!currentUser || !msgId || msgId.startsWith('local_') || msg.uid === currentUser.uid || markedReadIds.has(msgId)) return;
+      const active = getActiveUser();
+      if (!active || active.isGuest || !msgId || msgId.startsWith('local_') || msg.uid === active.uid || markedReadIds.has(msgId)) return;
       const readBy = Array.isArray(msg.readBy) ? msg.readBy : [];
-      if (readBy.includes(currentUser.uid)) { markedReadIds.add(msgId); return; }
+      if (readBy.includes(active.uid)) { markedReadIds.add(msgId); return; }
       markedReadIds.add(msgId);
-      try { await updateDoc(doc(db, 'messages', msgId), { readBy: arrayUnion(currentUser.uid), status: 'read' }); } catch {}
+      try { await updateDoc(doc(db, 'messages', msgId), { readBy: arrayUnion(active.uid), status: 'read' }); } catch {}
     }
 
     async function renderAllMessages() {
@@ -1382,6 +1464,7 @@
       isRendering = true;
 
       try {
+        const active = getActiveUser();
         const combined = new Map();
         localMessages.forEach(m => combined.set(m.id, m));
         remoteMessagesMap.forEach((m, id) => combined.set(id, { ...m, id }));
@@ -1406,12 +1489,12 @@
           frag.appendChild(emptyState);
         } else {
           for (const msg of list) {
-            const isMe = currentUser && msg.uid === currentUser.uid;
+            const isMe = active && msg.uid === active.uid;
             if (!isMe) markAsRead(msg.id, msg);
 
-            const senderPhoto = msg.photoURL || (isMe && currentUser ? (localStorage.getItem(`avatar_${currentUser.uid}`) || currentUser.photoURL || null) : null);
-            const senderName = msg.name || (isMe && currentUser ? (currentUser.displayName || currentUser.email?.split('@')[0] || 'Você') : 'Usuário');
-            const senderEmail = getEmailLabel(msg.email || (isMe && currentUser ? currentUser.email : ''), senderName);
+            const senderPhoto = msg.photoURL || (isMe && active ? (localStorage.getItem(`avatar_${active.uid}`) || active.photoURL || null) : null);
+            const senderName = msg.name || (isMe && active ? (active.displayName || active.email?.split('@')[0] || 'Você') : 'Usuário');
+            const senderEmail = getEmailLabel(msg.email || (isMe && active ? active.email : ''), senderName);
 
             const row = document.createElement('div');
             row.className = `message-row ${isMe ? 'right' : 'left'}`;
@@ -1481,7 +1564,7 @@
                 safeSaveLocal('chat_mobile_local_msgs', JSON.stringify(localMessages));
                 remoteMessagesMap.delete(msg.id);
                 renderAllMessages();
-                if (!msg.id.startsWith('local_')) { try { await deleteDoc(doc(db, 'messages', msg.id)); } catch {} }
+                if (!msg.id.startsWith('local_') && active && !active.isGuest) { try { await deleteDoc(doc(db, 'messages', msg.id)); } catch {} }
               });
             }
           }
@@ -1503,7 +1586,7 @@
       if (unsubscribeMessages) unsubscribeMessages();
       const q = query(collection(db, 'messages'), orderBy('createdAt', 'asc'));
       unsubscribeMessages = onSnapshot(q, (snap) => {
-        syncBanner.style.display = 'none';
+        if (!guestSession) syncBanner.style.display = 'none';
         remoteMessagesMap.clear();
         snap.forEach(d => {
           const data = d.data();
@@ -1549,15 +1632,16 @@
     });
 
     async function sendOrSaveMessage() {
-      if (!currentUser) return;
+      const active = getActiveUser();
+      if (!active) return;
       const text = messageInput.value.trim();
       if (!text && !pendingPhotoFile && !editingMessage) {
         keepKeyboardOpen();
         return;
       }
 
-      const userName = currentUser.displayName || currentUser.email?.split('@')[0] || 'Usuário';
-      const userAvatar = localStorage.getItem(`avatar_${currentUser.uid}`) || currentUser.photoURL || null;
+      const userName = active.displayName || active.email?.split('@')[0] || 'Usuário';
+      const userAvatar = localStorage.getItem(`avatar_${active.uid}`) || active.photoURL || null;
       const isEditing = Boolean(editingMessage);
 
       sendBtn.disabled = true;
@@ -1575,7 +1659,7 @@
             text,
             edited: true,
             photoURL: userAvatar,
-            email: currentUser.email || editingMessage.email || '',
+            email: active.email || editingMessage.email || '',
             photoUrl: mediaPayload.photoUrl ?? editingMessage.photoUrl ?? null,
             localPhotoId: mediaPayload.localPhotoId ?? editingMessage.localPhotoId ?? null
           };
@@ -1584,7 +1668,7 @@
           if (remoteMessagesMap.has(targetId)) remoteMessagesMap.set(targetId, { ...remoteMessagesMap.get(targetId), ...updated });
           resetEditMode();
           renderAllMessages();
-          if (!targetId.startsWith('local_')) { try { await updateDoc(doc(db, 'messages', targetId), updated); } catch {} }
+          if (!targetId.startsWith('local_') && !active.isGuest) { try { await updateDoc(doc(db, 'messages', targetId), updated); } catch {} }
           return;
         }
 
@@ -1592,14 +1676,14 @@
         const nowTs = Date.now();
         const msgObj = {
           id: localId,
-          uid: currentUser.uid,
+          uid: active.uid,
           name: userName,
-          email: currentUser.email || '',
+          email: active.email || '',
           photoURL: userAvatar,
           text,
           ts: nowTs,
           status: 'sent',
-          readBy: [currentUser.uid],
+          readBy: [active.uid],
           photoUrl: mediaPayload.photoUrl || null,
           localPhotoId: mediaPayload.localPhotoId || null
         };
@@ -1615,14 +1699,14 @@
 
         try {
           await addDoc(collection(db, 'messages'), {
-            uid: currentUser.uid,
+            uid: active.uid,
             name: userName,
-            email: currentUser.email || '',
+            email: active.email || '',
             photoURL: userAvatar,
             text,
             ts: nowTs,
             status: 'sent',
-            readBy: [currentUser.uid],
+            readBy: [active.uid],
             photoUrl: mediaPayload.photoUrl || null,
             createdAt: serverTimestamp()
           });
@@ -1652,9 +1736,10 @@
     changeProfilePhotoBtn.addEventListener('click', () => profilePhotoInput.click());
     profilePhotoInput.addEventListener('change', (e) => {
       const file = e.target.files[0];
-      if (!file || !currentUser) return;
+      const active = getActiveUser();
+      if (!file || !active) return;
       const reader = new FileReader();
-      reader.onload = (ev) => { safeSaveLocal(`avatar_${currentUser.uid}`, ev.target.result); updateUserUI(currentUser); };
+      reader.onload = (ev) => { safeSaveLocal(`avatar_${active.uid}`, ev.target.result); updateUserUI(active); };
       reader.readAsDataURL(file);
     });
 
