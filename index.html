@@ -12,7 +12,7 @@
     :root {
       --primary-color: #2563eb;
       --primary-light: #60a5fa;
-      --header-bg: rgba(15, 23, 42, 0.88);
+      --header-bg: rgba(15, 23, 42, 0.92);
       --bg-app: #090d16;
       --bg-chat-container: #0f172a;
       --chat-bg-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
@@ -20,16 +20,16 @@
       --left-balloon-color: #ffffff;
       --right-balloon-bg: #090d16;
       --right-balloon-color: #f8fafc;
-      --panel-bg: rgba(15, 23, 42, 0.95);
+      --panel-bg: rgba(15, 23, 42, 0.96);
       --text-color: #f8fafc;
       --border-glass: rgba(255, 255, 255, 0.14);
-      --transition-speed: 0.28s;
+      --transition-speed: 0.24s;
     }
 
     body.profile-open {
-      --header-bg: rgba(24, 24, 27, 0.92);
+      --header-bg: rgba(24, 24, 27, 0.95);
       --bg-app: #09090b;
-      --panel-bg: rgba(24, 24, 27, 0.97);
+      --panel-bg: rgba(24, 24, 27, 0.98);
     }
 
     * {
@@ -52,7 +52,6 @@
       color: var(--text-color);
     }
 
-    /* Autenticação */
     .auth-overlay {
       position: fixed;
       inset: 0;
@@ -64,13 +63,11 @@
       padding: 16px;
       padding-top: max(16px, env(safe-area-inset-top));
       padding-bottom: max(16px, env(safe-area-inset-bottom));
-      transition: opacity 0.3s ease, visibility 0.3s ease;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
     }
     .auth-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .auth-card {
-      background: rgba(15, 23, 42, 0.9);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: rgba(15, 23, 42, 0.94);
       border: 1px solid var(--border-glass);
       color: #f8fafc;
       width: 100%;
@@ -118,7 +115,6 @@
     }
     .auth-error { color: #fca5a5; font-size: 0.84rem; text-align: center; display: none; background: rgba(239,68,68,0.16); padding: 8px; border-radius: 8px; }
 
-    /* App Tela Infinita */
     .app-container {
       position: fixed;
       inset: 0;
@@ -133,8 +129,6 @@
 
     header {
       background: var(--header-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border-glass);
       color: #fff;
       padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px 14px;
@@ -222,7 +216,6 @@
       flex-shrink: 0;
     }
 
-    /* Área de Chat - Tela Infinita */
     .chat-area {
       flex: 1;
       min-height: 0;
@@ -232,15 +225,15 @@
       flex-direction: column;
       gap: 12px;
       background-color: var(--bg-chat-container);
-      background-image: linear-gradient(rgba(9,13,22,0.42), rgba(9,13,22,0.42)), var(--chat-bg-image);
+      background-image: linear-gradient(rgba(9,13,22,0.45), rgba(9,13,22,0.45)), var(--chat-bg-image);
       background-size: cover;
       background-position: center;
-      background-attachment: fixed;
       -webkit-overflow-scrolling: touch;
+      transform: translateZ(0);
     }
     .load-more-btn {
       align-self: center;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       border: 1px solid rgba(255,255,255,0.18);
       color: #93c5fd;
       padding: 6px 14px;
@@ -253,7 +246,7 @@
       text-align: center;
       margin: auto;
       font-size: 0.9rem;
-      background: rgba(15, 23, 42, 0.84);
+      background: rgba(15, 23, 42, 0.86);
       color: #e2e8f0;
       padding: 12px 20px;
       border-radius: 20px;
@@ -282,7 +275,7 @@
       padding: 10px 14px;
       border-radius: 18px;
       word-break: break-word;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.28);
       font-size: 0.94rem;
       line-height: 1.45;
       border: 1px solid rgba(255,255,255,0.12);
@@ -306,7 +299,6 @@
     .msg-actions { display: inline-flex; gap: 6px; margin-left: 4px; }
     .action-btn { background: none; border: none; color: inherit; font-size: 0.72rem; cursor: pointer; text-decoration: underline; }
 
-    /* Banners */
     .edit-banner, .pending-media-bar {
       display: none;
       align-items: center;
@@ -326,7 +318,6 @@
     .pending-media-info { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pending-media-bar button { background: #ef4444; color: #fff; border: none; border-radius: 8px; padding: 5px 10px; cursor: pointer; font-weight: 600; }
 
-    /* Formatação */
     .format-toolbar {
       display: flex;
       align-items: center;
@@ -348,11 +339,9 @@
       cursor: pointer;
     }
 
-    /* Barra de Digitação */
     .input-bar {
       padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)) 12px;
       background: var(--panel-bg);
-      backdrop-filter: blur(18px);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -383,8 +372,8 @@
       font-size: 0.9rem;
       flex-shrink: 0;
     }
+    .btn-send:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Seletor de Emojis Sem Limites */
     .emoji-picker {
       position: absolute;
       bottom: calc(112px + env(safe-area-inset-bottom, 0px));
@@ -436,23 +425,12 @@
       -webkit-overflow-scrolling: touch;
       align-content: start;
     }
-    .emoji-item {
-      font-size: 1.42rem;
-      text-align: center;
-      padding: 6px 0;
-      cursor: pointer;
-      border-radius: 8px;
-      line-height: 1.2;
-      user-select: none;
-    }
-    .emoji-item:hover { background: rgba(255,255,255,0.14); }
+    .emoji-item { font-size: 1.42rem; text-align: center; padding: 6px 0; cursor: pointer; border-radius: 8px; line-height: 1.2; user-select: none; }
 
-    /* Modal de Contatos / Com quem você fala */
     .contacts-modal {
       position: fixed;
       inset: 0;
       background: rgba(0,0,0,0.75);
-      backdrop-filter: blur(8px);
       z-index: 90;
       display: none;
       align-items: center;
@@ -488,7 +466,6 @@
     .contact-meta strong { display: block; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .contact-meta span { display: block; font-size: 0.76rem; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Lightbox */
     .photo-lightbox {
       position: fixed;
       inset: 0;
@@ -514,7 +491,6 @@
       cursor: pointer;
     }
 
-    /* Gaveta de Ajustes */
     .profile-drawer {
       position: fixed;
       top: 0;
@@ -524,7 +500,6 @@
       height: 100%;
       height: 100dvh;
       background: rgba(15, 23, 42, 0.98);
-      backdrop-filter: blur(22px);
       color: #f8fafc;
       border-left: 1px solid var(--border-glass);
       transition: right var(--transition-speed) ease;
@@ -557,7 +532,6 @@
 </head>
 <body>
 
-  <!-- Autenticação -->
   <div class="auth-overlay" id="authOverlay">
     <div class="auth-card">
       <div class="auth-brand">
@@ -601,7 +575,6 @@
     </div>
   </div>
 
-  <!-- Modal Contatos / Com quem você fala -->
   <div class="contacts-modal" id="contactsModal">
     <div class="contacts-card">
       <div class="drawer-header">
@@ -612,13 +585,11 @@
     </div>
   </div>
 
-  <!-- Lightbox -->
   <div class="photo-lightbox" id="photoLightbox">
     <button type="button" id="closeLightboxBtn">Fechar ✕</button>
     <img id="lightboxImg" src="" alt="Foto ampliada">
   </div>
 
-  <!-- Chat Mobile Tela Infinita -->
   <div class="app-container">
     <header>
       <div class="header-left">
@@ -683,7 +654,6 @@
       <button class="btn-send" id="sendBtn">Enviar</button>
     </div>
 
-    <!-- Drawer Ajustes -->
     <div class="profile-drawer" id="profileDrawer">
       <div class="drawer-header">
         <h3>Ajustes do Perfil</h3>
@@ -820,6 +790,7 @@
       return (0.299 * r + 0.587 * g + 0.114 * b) > 165;
     }
 
+    const photoUrlCache = new Map();
     function openPhotoDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open("ChatMobilePhotosDB", 1);
@@ -840,16 +811,18 @@
       return id;
     }
     async function getPhotoLocalUrl(id) {
+      if (photoUrlCache.has(id)) return photoUrlCache.get(id);
       const idb = await openPhotoDB();
-      return new Promise((resolve) => {
+      const url = await new Promise((resolve) => {
         const tx = idb.transaction("photos", "readonly");
         const req = tx.objectStore("photos").get(id);
         req.onsuccess = () => resolve(req.result ? URL.createObjectURL(req.result) : null);
         req.onerror = () => resolve(null);
       });
+      if (url) photoUrlCache.set(id, url);
+      return url;
     }
 
-    // Elementos
     const authOverlay = document.getElementById('authOverlay');
     const tabLoginBtn = document.getElementById('tabLoginBtn');
     const tabRegisterBtn = document.getElementById('tabRegisterBtn');
@@ -915,12 +888,14 @@
     let pendingPhotoFile = null;
     let localMessages = JSON.parse(localStorage.getItem('chat_mobile_local_msgs') || '[]');
     let remoteMessagesMap = new Map();
-    const markedReadIds = new Set();
+    const markedReadIds = new Set(JSON.parse(sessionStorage.getItem('chat_mobile_read_ids') || '[]'));
     let visibleLimit = 80;
     let selectedPeerUid = localStorage.getItem('chat_mobile_peer_uid') || null;
     let activeEmojiCat = "Todos";
+    let isRendering = false;
+    let renderQueued = false;
+    let latestContactsMap = new Map();
 
-    // Presets de cor
     function buildPresets(container, side) {
       container.innerHTML = "";
       COLOR_PALETTE.forEach(item => {
@@ -951,7 +926,6 @@
     buildPresets(leftPresets, 'left');
     buildPresets(rightPresets, 'right');
 
-    // Avatares rápidos
     AVATAR_PRESETS.forEach(em => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -974,7 +948,6 @@
       avatarPresets.appendChild(btn);
     });
 
-    // Emojis sem limites
     function renderEmojiPicker() {
       emojiCats.innerHTML = "";
       EMOJI_CATS.forEach(cat => {
@@ -982,10 +955,7 @@
         btn.type = 'button';
         btn.className = `emoji-cat-btn ${cat.name === activeEmojiCat ? 'active' : ''}`;
         btn.textContent = cat.name;
-        btn.addEventListener('click', () => {
-          activeEmojiCat = cat.name;
-          renderEmojiPicker();
-        });
+        btn.addEventListener('click', () => { activeEmojiCat = cat.name; renderEmojiPicker(); });
         emojiCats.appendChild(btn);
       });
 
@@ -994,18 +964,16 @@
       const baseList = q ? EMOJI_LIBRARY : EMOJI_LIBRARY.slice(catObj.range[0], catObj.range[1]);
       const filtered = q ? baseList.filter(item => item.e.includes(q) || item.k.includes(q)) : baseList;
 
-      emojiGrid.innerHTML = "";
-      const itemsToShow = filtered.length ? filtered : (q ? [{ e: q, k: "" }] : EMOJI_LIBRARY);
-      itemsToShow.forEach(item => {
+      const frag = document.createDocumentFragment();
+      (filtered.length ? filtered : (q ? [{ e: q, k: "" }] : EMOJI_LIBRARY)).forEach(item => {
         const span = document.createElement('span');
         span.className = 'emoji-item';
         span.textContent = item.e;
-        span.addEventListener('click', () => {
-          messageInput.value += item.e;
-          messageInput.focus();
-        });
-        emojiGrid.appendChild(span);
+        span.addEventListener('click', () => { messageInput.value += item.e; messageInput.focus(); });
+        frag.appendChild(span);
       });
+      emojiGrid.innerHTML = "";
+      emojiGrid.appendChild(frag);
     }
     renderEmojiPicker();
 
@@ -1013,22 +981,15 @@
     emojiBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       emojiPicker.classList.toggle('open');
-      if (emojiPicker.classList.contains('open')) {
-        renderEmojiPicker();
-        emojiSearch.focus();
-      }
+      if (emojiPicker.classList.contains('open')) renderEmojiPicker();
     });
     document.addEventListener('click', (e) => {
-      if (!emojiPicker.contains(e.target) && e.target !== emojiBtn) {
-        emojiPicker.classList.remove('open');
-      }
+      if (!emojiPicker.contains(e.target) && e.target !== emojiBtn) emojiPicker.classList.remove('open');
     });
 
-    // Lightbox
     closeLightboxBtn.addEventListener('click', () => photoLightbox.classList.remove('open'));
     photoLightbox.addEventListener('click', (e) => { if (e.target === photoLightbox) photoLightbox.classList.remove('open'); });
 
-    // Formatação segura
     function escapeHtml(text = "") {
       return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
@@ -1047,8 +1008,8 @@
 
     document.querySelectorAll('.format-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const start = messageInput.selectionStart;
-        const end = messageInput.selectionEnd;
+        const start = messageInput.selectionStart ?? messageInput.value.length;
+        const end = messageInput.selectionEnd ?? messageInput.value.length;
         const text = messageInput.value;
         const selected = text.slice(start, end);
         if (btn.dataset.wrap) {
@@ -1063,7 +1024,6 @@
       });
     });
 
-    // Auth
     tabLoginBtn.addEventListener('click', () => { tabLoginBtn.classList.add('active'); tabRegisterBtn.classList.remove('active'); loginForm.classList.add('active'); registerForm.classList.remove('active'); });
     tabRegisterBtn.addEventListener('click', () => { tabRegisterBtn.classList.add('active'); tabLoginBtn.classList.remove('active'); registerForm.classList.add('active'); loginForm.classList.remove('active'); });
 
@@ -1097,11 +1057,8 @@
     });
 
     function updateAvatarEl(el, name, photoURL) {
-      if (photoURL) {
-        el.innerHTML = `<img src="${photoURL}" alt="">`;
-      } else {
-        el.textContent = (name || 'U').charAt(0).toUpperCase();
-      }
+      if (photoURL) el.innerHTML = `<img src="${photoURL}" alt="">`;
+      else el.textContent = (name || 'U').charAt(0).toUpperCase();
     }
 
     function updateUserUI(user) {
@@ -1125,7 +1082,6 @@
       }
     });
 
-    // Contatos / Com quem você fala
     function getContactsMap(allMsgs) {
       const map = new Map();
       allMsgs.forEach(m => {
@@ -1169,9 +1125,10 @@
           const av = document.createElement('div');
           av.className = 'msg-avatar';
           updateAvatarEl(av, c.name, c.photoURL);
-          item.appendChild(av);
-          item.innerHTML += `<div class="contact-meta"><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(c.email || 'Sem e-mail público')}</span></div>`;
-          item.prepend(av);
+          const meta = document.createElement('div');
+          meta.className = 'contact-meta';
+          meta.innerHTML = `<strong>${escapeHtml(c.name)}</strong><span>${escapeHtml(c.email || 'Sem e-mail público')}</span>`;
+          item.append(av, meta);
           item.addEventListener('click', () => {
             selectedPeerUid = c.uid;
             localStorage.setItem('chat_mobile_peer_uid', c.uid);
@@ -1184,12 +1141,10 @@
       contactsModal.classList.add('open');
     }
 
-    let latestContactsMap = new Map();
     peerBar.addEventListener('click', () => openContactsModal(latestContactsMap));
     openContactsBtn.addEventListener('click', () => openContactsModal(latestContactsMap));
     closeContactsBtn.addEventListener('click', () => contactsModal.classList.remove('open'));
 
-    // Fotos + leitura
     function compressImageToDataUrl(file, maxDim = 1280, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1235,103 +1190,118 @@
       const readBy = Array.isArray(msg.readBy) ? msg.readBy : [];
       if (readBy.includes(currentUser.uid)) { markedReadIds.add(msgId); return; }
       markedReadIds.add(msgId);
+      sessionStorage.setItem('chat_mobile_read_ids', JSON.stringify(Array.from(markedReadIds)));
       try { await updateDoc(doc(db, 'messages', msgId), { readBy: arrayUnion(currentUser.uid), status: 'read' }); } catch {}
     }
 
     async function renderAllMessages() {
-      const combined = new Map();
-      localMessages.forEach(m => combined.set(m.id, m));
-      remoteMessagesMap.forEach((m, id) => combined.set(id, { ...m, id }));
+      if (isRendering) { renderQueued = true; return; }
+      isRendering = true;
 
-      const fullList = Array.from(combined.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-      latestContactsMap = getContactsMap(fullList);
-      updatePeerHeader(latestContactsMap);
+      try {
+        const combined = new Map();
+        localMessages.forEach(m => combined.set(m.id, m));
+        remoteMessagesMap.forEach((m, id) => combined.set(id, { ...m, id }));
 
-      const list = fullList.slice(-visibleLimit);
-      chatArea.innerHTML = '';
+        const fullList = Array.from(combined.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        latestContactsMap = getContactsMap(fullList);
+        updatePeerHeader(latestContactsMap);
 
-      if (fullList.length > visibleLimit) {
-        const moreBtn = document.createElement('button');
-        moreBtn.type = 'button';
-        moreBtn.className = 'load-more-btn';
-        moreBtn.textContent = `Carregar mensagens anteriores (${fullList.length - visibleLimit} ocultas)`;
-        moreBtn.addEventListener('click', () => {
-          visibleLimit += 80;
-          renderAllMessages();
-        });
-        chatArea.appendChild(moreBtn);
-      }
+        const list = fullList.slice(-visibleLimit);
+        const frag = document.createDocumentFragment();
 
-      if (!list.length) {
-        chatArea.appendChild(emptyState);
-        return;
-      }
+        if (fullList.length > visibleLimit) {
+          const moreBtn = document.createElement('button');
+          moreBtn.type = 'button';
+          moreBtn.className = 'load-more-btn';
+          moreBtn.textContent = `Carregar mensagens anteriores (${fullList.length - visibleLimit} ocultas)`;
+          moreBtn.addEventListener('click', () => { visibleLimit += 80; renderAllMessages(); });
+          frag.appendChild(moreBtn);
+        }
 
-      for (const msg of list) {
-        const isMe = currentUser && msg.uid === currentUser.uid;
-        if (!isMe) markAsRead(msg.id, msg);
+        if (!list.length) {
+          frag.appendChild(emptyState);
+        } else {
+          const photoUrls = await Promise.all(list.map(async (msg) => {
+            if (msg.photoUrl) return msg.photoUrl;
+            if (msg.localPhotoId) return await getPhotoLocalUrl(msg.localPhotoId);
+            return null;
+          }));
 
-        const row = document.createElement('div');
-        row.className = `message-row ${isMe ? 'right' : 'left'}`;
+          list.forEach((msg, idx) => {
+            const isMe = currentUser && msg.uid === currentUser.uid;
+            if (!isMe) markAsRead(msg.id, msg);
 
-        const avatar = document.createElement('div');
-        avatar.className = 'msg-avatar';
-        updateAvatarEl(avatar, msg.name, msg.photoURL);
+            const row = document.createElement('div');
+            row.className = `message-row ${isMe ? 'right' : 'left'}`;
 
-        const balloon = document.createElement('div');
-        balloon.className = 'message-balloon';
+            const avatar = document.createElement('div');
+            avatar.className = 'msg-avatar';
+            updateAvatarEl(avatar, msg.name, msg.photoURL);
 
-        let photoSrc = msg.photoUrl || null;
-        if (!photoSrc && msg.localPhotoId) photoSrc = await getPhotoLocalUrl(msg.localPhotoId);
+            const balloon = document.createElement('div');
+            balloon.className = 'message-balloon';
 
-        let html = '';
-        if (!isMe) html += `<span class="msg-author-name">${escapeHtml(msg.name || 'Usuário')}</span>`;
-        if (msg.text) html += `<div class="msg-text">${formatMessageText(msg.text)}</div>`;
-        if (photoSrc) html += `<img src="${photoSrc}" class="msg-media" alt="Foto">`;
+            const photoSrc = photoUrls[idx];
+            let html = '';
+            if (!isMe) html += `<span class="msg-author-name">${escapeHtml(msg.name || 'Usuário')}</span>`;
+            if (msg.text) html += `<div class="msg-text">${formatMessageText(msg.text)}</div>`;
+            if (photoSrc) html += `<img src="${photoSrc}" class="msg-media" alt="Foto">`;
 
-        const timeStr = msg.ts ? new Date(msg.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : 'Agora';
-        const isRead = Array.isArray(msg.readBy) ? msg.readBy.some(u => u !== msg.uid) : msg.status === 'read';
-        const receiptHtml = isMe ? `<span class="receipt-status ${isRead ? 'read' : ''}">${isRead ? '✓✓ Lida' : '✓ Enviada'}</span>` : '';
+            const timeStr = msg.ts ? new Date(msg.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : 'Agora';
+            const isRead = Array.isArray(msg.readBy) ? msg.readBy.some(u => u !== msg.uid) : msg.status === 'read';
+            const receiptHtml = isMe ? `<span class="receipt-status ${isRead ? 'read' : ''}">${isRead ? '✓✓ Lida' : '✓ Enviada'}</span>` : '';
 
-        html += `<div class="msg-meta">
-          ${msg.edited ? '<span>editado</span>' : ''}
-          <span>${timeStr}</span>
-          ${receiptHtml}
-          ${isMe ? `<span class="msg-actions">
-            <button type="button" class="action-btn edit-btn">Editar</button>
-            <button type="button" class="action-btn del-btn">Excluir</button>
-          </span>` : ''}
-        </div>`;
+            html += `<div class="msg-meta">
+              ${msg.edited ? '<span>editado</span>' : ''}
+              <span>${timeStr}</span>
+              ${receiptHtml}
+              ${isMe ? `<span class="msg-actions">
+                <button type="button" class="action-btn edit-btn">Editar</button>
+                <button type="button" class="action-btn del-btn">Excluir</button>
+              </span>` : ''}
+            </div>`;
 
-        balloon.innerHTML = html;
-        row.appendChild(avatar);
-        row.appendChild(balloon);
-        chatArea.appendChild(row);
+            balloon.innerHTML = html;
+            row.append(avatar, balloon);
+            frag.appendChild(row);
 
-        const imgEl = balloon.querySelector('.msg-media');
-        if (imgEl) imgEl.addEventListener('click', () => { lightboxImg.src = imgEl.src; photoLightbox.classList.add('open'); });
+            const imgEl = balloon.querySelector('.msg-media');
+            if (imgEl) imgEl.addEventListener('click', () => { lightboxImg.src = imgEl.src; photoLightbox.classList.add('open'); });
 
-        if (isMe) {
-          balloon.querySelector('.edit-btn')?.addEventListener('click', () => {
-            editingMessage = msg;
-            messageInput.value = msg.text || '';
-            messageInput.focus();
-            sendBtn.textContent = 'Salvar';
-            editBanner.classList.add('active');
-          });
-          balloon.querySelector('.del-btn')?.addEventListener('click', async () => {
-            localMessages = localMessages.filter(m => m.id !== msg.id);
-            localStorage.setItem('chat_mobile_local_msgs', JSON.stringify(localMessages));
-            remoteMessagesMap.delete(msg.id);
-            renderAllMessages();
-            if (!msg.id.startsWith('local_')) { try { await deleteDoc(doc(db, 'messages', msg.id)); } catch {} }
+            if (isMe) {
+              balloon.querySelector('.edit-btn')?.addEventListener('click', () => {
+                editingMessage = msg;
+                messageInput.value = msg.text || '';
+                messageInput.focus();
+                sendBtn.textContent = 'Salvar';
+                editBanner.classList.add('active');
+              });
+              balloon.querySelector('.del-btn')?.addEventListener('click', async () => {
+                localMessages = localMessages.filter(m => m.id !== msg.id);
+                localStorage.setItem('chat_mobile_local_msgs', JSON.stringify(localMessages.slice(-200)));
+                remoteMessagesMap.delete(msg.id);
+                renderAllMessages();
+                if (!msg.id.startsWith('local_')) { try { await deleteDoc(doc(db, 'messages', msg.id)); } catch {} }
+              });
+            }
           });
         }
+
+        const wasNearBottom = chatArea.scrollHeight - chatArea.scrollTop - chatArea.clientHeight < 140;
+        chatArea.innerHTML = "";
+        chatArea.appendChild(frag);
+        if (wasNearBottom || chatArea.scrollTop === 0) {
+          requestAnimationFrame(() => { chatArea.scrollTop = chatArea.scrollHeight; });
+        }
+      } finally {
+        isRendering = false;
+        if (renderQueued) { renderQueued = false; renderAllMessages(); }
       }
-      chatArea.scrollTop = chatArea.scrollHeight;
     }
 
     function listenMessages() {
+      if (unsubscribeMessages) unsubscribeMessages();
       const q = query(collection(db, 'messages'), orderBy('createdAt', 'asc'));
       unsubscribeMessages = onSnapshot(q, (snap) => {
         syncBanner.style.display = 'none';
@@ -1377,63 +1347,43 @@
     });
 
     async function sendOrSaveMessage() {
-      if (!currentUser) return;
+      if (!currentUser || sendBtn.disabled) return;
       const text = messageInput.value.trim();
       if (!text && !pendingPhotoFile && !editingMessage) return;
 
       const userName = currentUser.displayName || currentUser.email?.split('@')[0] || 'Usuário';
       const userAvatar = localStorage.getItem(`avatar_${currentUser.uid}`) || currentUser.photoURL || null;
 
-      let mediaPayload = {};
-      if (pendingPhotoFile) {
-        sendBtn.disabled = true;
-        sendBtn.textContent = 'Enviando...';
-        mediaPayload = await uploadPhotoForSync(pendingPhotoFile);
-        sendBtn.disabled = false;
-        sendBtn.textContent = editingMessage ? 'Salvar' : 'Enviar';
-      }
-
-      if (editingMessage) {
-        const updated = {
-          text,
-          edited: true,
-          photoUrl: mediaPayload.photoUrl ?? editingMessage.photoUrl ?? null,
-          localPhotoId: mediaPayload.localPhotoId ?? editingMessage.localPhotoId ?? null
-        };
-        localMessages = localMessages.map(m => m.id === editingMessage.id ? { ...m, ...updated } : m);
-        localStorage.setItem('chat_mobile_local_msgs', JSON.stringify(localMessages));
-        if (remoteMessagesMap.has(editingMessage.id)) remoteMessagesMap.set(editingMessage.id, { ...remoteMessagesMap.get(editingMessage.id), ...updated });
-        if (!editingMessage.id.startsWith('local_')) { try { await updateDoc(doc(db, 'messages', editingMessage.id), updated); } catch {} }
-        resetEditMode();
-        renderAllMessages();
-        return;
-      }
-
-      const localId = 'local_' + Date.now();
-      const nowTs = Date.now();
-      const msgObj = {
-        id: localId,
-        uid: currentUser.uid,
-        name: userName,
-        email: currentUser.email || '',
-        photoURL: userAvatar,
-        text,
-        ts: nowTs,
-        status: 'sent',
-        readBy: [currentUser.uid],
-        photoUrl: mediaPayload.photoUrl || null,
-        localPhotoId: mediaPayload.localPhotoId || null
-      };
-
-      localMessages.push(msgObj);
-      localStorage.setItem('chat_mobile_local_msgs', JSON.stringify(localMessages));
-      messageInput.value = '';
-      clearPendingMedia();
-      emojiPicker.classList.remove('open');
-      renderAllMessages();
+      sendBtn.disabled = true;
+      const prevBtnLabel = editingMessage ? 'Salvar' : 'Enviar';
+      if (pendingPhotoFile) sendBtn.textContent = 'Enviando...';
 
       try {
-        await addDoc(collection(db, 'messages'), {
+        let mediaPayload = {};
+        if (pendingPhotoFile) {
+          mediaPayload = await uploadPhotoForSync(pendingPhotoFile);
+        }
+
+        if (editingMessage) {
+          const updated = {
+            text,
+            edited: true,
+            photoUrl: mediaPayload.photoUrl ?? editingMessage.photoUrl ?? null,
+            localPhotoId: mediaPayload.localPhotoId ?? editingMessage.localPhotoId ?? null
+          };
+          localMessages = localMessages.map(m => m.id === editingMessage.id ? { ...m, ...updated } : m);
+          localStorage.setItem('chat_mobile_local_msgs', JSON.stringify(localMessages.slice(-200)));
+          if (remoteMessagesMap.has(editingMessage.id)) remoteMessagesMap.set(editingMessage.id, { ...remoteMessagesMap.get(editingMessage.id), ...updated });
+          if (!editingMessage.id.startsWith('local_')) { try { await updateDoc(doc(db, 'messages', editingMessage.id), updated); } catch {} }
+          resetEditMode();
+          renderAllMessages();
+          return;
+        }
+
+        const localId = 'local_' + Date.now();
+        const nowTs = Date.now();
+        const msgObj = {
+          id: localId,
           uid: currentUser.uid,
           name: userName,
           email: currentUser.email || '',
@@ -1443,18 +1393,42 @@
           status: 'sent',
           readBy: [currentUser.uid],
           photoUrl: mediaPayload.photoUrl || null,
-          createdAt: serverTimestamp()
-        });
-      } catch {
-        syncBanner.textContent = "Mensagem salva localmente (verifique as regras do Firestore para sincronizar).";
-        syncBanner.style.display = 'block';
+          localPhotoId: mediaPayload.localPhotoId || null
+        };
+
+        localMessages.push(msgObj);
+        localStorage.setItem('chat_mobile_local_msgs', JSON.stringify(localMessages.slice(-200)));
+        messageInput.value = '';
+        clearPendingMedia();
+        emojiPicker.classList.remove('open');
+        renderAllMessages();
+
+        try {
+          await addDoc(collection(db, 'messages'), {
+            uid: currentUser.uid,
+            name: userName,
+            email: currentUser.email || '',
+            photoURL: userAvatar,
+            text,
+            ts: nowTs,
+            status: 'sent',
+            readBy: [currentUser.uid],
+            photoUrl: mediaPayload.photoUrl || null,
+            createdAt: serverTimestamp()
+          });
+        } catch {
+          syncBanner.textContent = "Mensagem salva localmente (verifique as regras do Firestore para sincronizar).";
+          syncBanner.style.display = 'block';
+        }
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = editingMessage ? 'Salvar' : 'Enviar';
       }
     }
 
     sendBtn.addEventListener('click', sendOrSaveMessage);
     messageInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendOrSaveMessage(); } });
 
-    // Ajustes & persistência
     openProfileBtn.addEventListener('click', () => { profileDrawer.classList.add('open'); document.body.classList.add('profile-open'); });
     closeProfileBtn.addEventListener('click', () => { profileDrawer.classList.remove('open'); document.body.classList.remove('profile-open'); });
 
